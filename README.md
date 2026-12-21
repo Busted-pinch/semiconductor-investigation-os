@@ -94,7 +94,7 @@ Two entry points start an investigation: an **automatic trigger** from the manuf
 
 ### System architecture
 
-![System architecture](images/system-architecture.png)
+![System architecture](docs/images/system-architecture.png)
 
 Inputs (wafer image, sensor/process data, an optional expert query, or a trigger from the manufacturing system) flow through the agents in order. Each agent hands its evidence to the next, and the Coordinator assembles the structured RCA report. The report goes to the human expert. The expert's verified result or feedback updates the Knowledge Base, which the agents retrieve from on later investigations.
 
@@ -116,7 +116,7 @@ The first agent is built and evaluated.
 - **Output:** class, softmax confidence, and a Grad-CAM++ heatmap from the last conv block (`layer4`).
 - **Downstream use:** the class selects the causal-graph branch, the confidence weights the vision evidence, and the heatmap goes into the report as visual proof. The "none" class stops the investigation.
 
-![Grad-CAM++ heatmaps per defect class](images/vision-gradcam-heatmaps.png)
+![Grad-CAM++ heatmaps per defect class](docs/images/vision-gradcam-heatmaps.png)
 
 *For each class, the wafer map is on the left and the Grad-CAM++ heatmap on the right. The heatmaps land on the defect itself: the central blob, the ring, the edge arc, the scratch line.*
 
