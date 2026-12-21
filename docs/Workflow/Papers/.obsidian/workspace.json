@@ -1,0 +1,204 @@
+{
+  "main": {
+    "id": "75bda06e5ec2b2a0",
+    "type": "split",
+    "children": [
+      {
+        "id": "f8da9c146f98019a",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "6403882b5abd55da",
+            "type": "leaf",
+            "state": {
+              "type": "graph",
+              "state": {},
+              "icon": "lucide-git-fork",
+              "title": "Graph view"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "f7ef25a795d34132",
+    "type": "split",
+    "children": [
+      {
+        "id": "10f94bfc445f2193",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "e110c50d10a093d4",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "4260b3afb5f3b36c",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": true,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "2a79dec19e7f9af9",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "c44b9a5f3a5401ef",
+    "type": "split",
+    "children": [
+      {
+        "id": "bcf5778e398e13a0",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "2e86114ca195b2aa",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "Untitled.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks"
+            }
+          },
+          {
+            "id": "a22111e22d034af6",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "Untitled.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "ac64c55af795e7db",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "c7ebf0d9ede9f7ac",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "3e4a6e16c860a9e0",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "Untitled.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "graph:Open graph view": false,
+      "switcher:Open quick switcher": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "6403882b5abd55da",
+  "lastOpenFiles": [
+    "Untitled.canvas",
+    "Untitled.base",
+    "Attachments/Implementation.md",
+    "PHASE-1/Pillar 1/Notes/1.1-Wafer Map Failure Pattern Recognition and Similarity Ranking for Large-Scale Data Sets.md",
+    "Attachments/WMSR.png",
+    "Attachments/Types of Defects.png",
+    "Attachments/Proposed system Conf.Mat..png",
+    "Implementation",
+    "Attachments/Flowchart for WMFPR.png",
+    "PHASE-1/Pillar 1/1.1-Wafer Map Failure Pattern Recognition and Similarity Ranking for Large-Scale Data Sets.pdf",
+    "PHASE-1/Pillar 1/1.2-Wafer Map Failure Pattern Classification Using Geometric Transformation-Invariant CNN.pdf",
+    "Attachments/Untitled",
+    "Attachments",
+    "PHASE-1/Pillar 1/Notes"
+  ]
+}
