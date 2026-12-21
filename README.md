@@ -98,28 +98,12 @@ Two entry points start an investigation: an **automatic trigger** from the manuf
 
 Inputs (wafer image, sensor/process data, an optional expert query, or a trigger from the manufacturing system) flow through the agents in order. Each agent hands its evidence to the next, and the Coordinator assembles the structured RCA report. The report goes to the human expert. The expert's verified result or feedback updates the Knowledge Base, which the agents retrieve from on later investigations.
 
-### Use cases
-
-![Use case diagram](images/use-case-diagram.png)
-
-The manufacturing system or a human expert triggers an analysis. The system analyzes the wafer defect and the process parameters, identifies the probable root cause, and generates counterfactual recommendations and an explainable analysis. These are combined into a structured RCA report that the expert verifies and gives feedback on, which improves future predictions.
-
-### Activity flow
-
-![Activity diagram](images/activity-diagram.png)
-
 1. **Trigger:** a detected defect or a human query starts the RCA.
 2. **Vision Agent:** classifies the defect with the CNN and localizes it with Grad-CAM++.
 3. **Process Agent:** detects process anomalies, correlates them with the defect and predicts a root cause with a confidence score.
 4. **Fix Agent:** retrieves knowledge, generates counterfactual recommendations and verifies them against process constraints.
 5. **Coordinator:** aggregates evidence, resolves conflicts and builds the evidence chain and report.
 6. **Human expert:** confirms the root cause or gives feedback, which updates the Knowledge Base before the result is stored.
-
-### Class design
-
-![Feature-wise class diagram](images/class-diagram.png)
-
-The classes are grouped by feature: (1) wafer defect classification, (2) process monitoring and root cause prediction, (3) counterfactual generation and verification, and (4) multi-agent coordination and RCA reporting.
 
 ---
 
