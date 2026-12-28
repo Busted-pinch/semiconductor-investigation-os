@@ -1,0 +1,801 @@
+wafer_id,seed,defect,location,failureType,location_coordinates,parameter,signals,fault_type,start_s,size,harmless_blip,dead_channels,cause_hidden
+TB0000,500000,None,none,none,,,,none,,none,False,,False
+TB0001,500001,None,none,none,,,,none,,none,False,Pressure,False
+TB0002,500002,Center,center,Center,"[0.3438, 0.3906, 0.6094, 0.6562]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,drift,273.8,medium,False,,False
+TB0003,500003,Edge-Loc,"edge, 6 o'clock",Edge-Loc,"[0.3438, 0.8906, 0.6562, 1.0]",temperature,Heater2Temp;Heater4Temp,spike,491.4,small,False,,False
+TB0004,500004,None,none,none,,,,none,,none,False,,False
+TB0005,500005,Scratch,"line, 10 o'clock",Scratch,"[0.0, 0.3281, 0.5938, 0.5156]",,,none,,none,False,,False
+TB0006,500006,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,88.6,small,False,,False
+TB0007,500007,None,none,none,,,,none,,none,False,,False
+TB0008,500008,None,none,none,,,,none,,none,True,PlatenRFTuningCapacitor,False
+TB0009,500009,Donut,middle ring,Donut,"[0.1719, 0.125, 0.8281, 0.875]",,,none,,none,False,,False
+TB0010,500010,Edge-Loc,"edge, 9 o'clock",Edge-Loc,"[0.0, 0.1094, 0.2031, 0.75]",temperature,Heater2Temp;Heater4Temp,spike,384.0,medium,False,,False
+TB0011,500011,Donut,middle ring,Donut,"[0.2188, 0.1875, 0.8125, 0.7656]",,,none,,none,False,,False
+TB0012,500012,None,none,none,,,,none,,none,False,,False
+TB0013,500013,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,281.3,medium,False,Gas4Flow,False
+TB0014,500014,Scratch,"line, 5 o'clock",Scratch,"[0.375, 0.625, 0.9062, 0.8125]",,,none,,none,False,SourceRFLoadPower;SourceRFReflectedPower,False
+TB0015,500015,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,65.3,large,False,,False
+TB0016,500016,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0017,500017,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,SourceRFReflectedPower,False
+TB0018,500018,None,none,none,,,,none,,none,False,,False
+TB0019,500019,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,SourceRFReflectedPower,False
+TB0020,500020,Center,center,Center,"[0.3281, 0.3594, 0.6562, 0.6875]",gas_flow,Gas5Flow,drift,60.6,small,False,,False
+TB0021,500021,Loc,"local, 10 o'clock",Loc,"[0.2188, 0.3125, 0.375, 0.4844]",pressure,Pressure,step,426.2,small,False,,False
+TB0022,500022,Scratch,"line, 10 o'clock",Scratch,"[0.1719, 0.0625, 0.4219, 0.6562]",,,none,,none,False,,False
+TB0023,500023,None,none,none,,,,none,,none,False,,False
+TB0024,500024,Edge-Loc,"edge, 8 o'clock",Edge-Loc,"[0.0, 0.5, 0.3281, 0.9688]",temperature,Heater2Temp;Heater4Temp,spike,83.8,small,False,SourceRFLoadPower,False
+TB0025,500025,Donut,middle ring,Donut,"[0.2656, 0.1875, 0.7344, 0.8125]",,,none,,none,False,Gas5Flow,False
+TB0026,500026,Donut,middle ring,Donut,"[0.2188, 0.1719, 0.8438, 0.8125]",,,none,,none,False,PlatenDcBias,False
+TB0027,500027,None,none,none,,,,none,,none,False,,False
+TB0028,500028,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,203.2,large,False,,False
+TB0029,500029,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 0.9844]",temperature,Heater2Temp;Heater4Temp,drift,98.2,large,False,,False
+TB0030,500030,Scratch,"line, 4 o'clock",Scratch,"[0.3906, 0.4688, 1.0, 0.6406]",,,none,,none,False,PlatenRFTuningCapacitor,False
+TB0031,500031,Edge-Loc,"edge, 6 o'clock",Edge-Loc,"[0.0938, 0.7812, 0.7812, 1.0]",temperature,Heater2Temp;Heater4Temp,spike,139.8,hard,False,,False
+TB0032,500032,Donut,middle ring,Donut,"[0.1719, 0.25, 0.8281, 0.75]",,,none,,none,False,,False
+TB0033,500033,Donut,middle ring,Donut,"[0.2188, 0.1875, 0.8438, 0.8438]",,,none,,none,False,,False
+TB0034,500034,Scratch,"line, 1 o'clock",Scratch,"[0.4688, 0.2188, 0.7188, 0.4688]",,,none,,none,False,,False
+TB0035,500035,Edge-Loc,"edge, 4 o'clock",Edge-Loc,"[0.7812, 0.4688, 1.0, 0.9062]",temperature,Heater2Temp;Heater4Temp,spike,476.1,small,False,,False
+TB0036,500036,Center,center,Center,"[0.3906, 0.375, 0.625, 0.6562]",gas_flow,Gas5Flow,drift,124.3,large,False,,False
+TB0037,500037,None,none,none,,,,none,,none,False,,False
+TB0038,500038,Center,center,Center,"[0.3438, 0.3281, 0.6875, 0.6719]",gas_flow,Gas4Flow,drift,207.4,small,False,,False
+TB0039,500039,Edge-Loc,"edge, 6 o'clock",Edge-Loc,"[0.2188, 0.7969, 0.8906, 1.0]",temperature,Heater2Temp;Heater4Temp,spike,316.7,medium,False,Heater2Temp,True
+TB0040,500040,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,93.7,large,False,,False
+TB0041,500041,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,Pressure,False
+TB0042,500042,Center,center,Center,"[0.2812, 0.2969, 0.7188, 0.7031]",gas_flow,Gas5Flow,drift,167.1,large,False,Gas4Flow,False
+TB0043,500043,Center,center,Center,"[0.2656, 0.3125, 0.75, 0.6875]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,step,145.8,medium,False,,False
+TB0044,500044,Center,center,Center,"[0.375, 0.3125, 0.7188, 0.6094]",gas_flow,Gas4Flow,step,130.0,hard,False,Pressure,False
+TB0045,500045,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,84.4,hard,False,,False
+TB0046,500046,Center,center,Center,"[0.3281, 0.3125, 0.75, 0.7344]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,step,224.9,small,False,,False
+TB0047,500047,Loc,"local, 9 o'clock",Loc,"[0.1719, 0.4531, 0.3281, 0.625]",pressure,Pressure,spike,242.0,hard,False,,False
+TB0048,500048,Center,center,Center,"[0.375, 0.375, 0.6875, 0.7031]",gas_flow,Gas5Flow,step,85.8,hard,False,Gas5Flow,True
+TB0049,500049,Loc,"local, 9 o'clock",Loc,"[0.125, 0.4062, 0.3125, 0.5781]",pressure,Pressure,spike,406.2,small,False,SourceRFLoadPower;Gas4Flow,False
+TB0050,500050,Edge-Loc,"edge, 3 o'clock",Edge-Loc,"[0.8594, 0.3594, 1.0, 0.75]",temperature,Heater2Temp;Heater4Temp,spike,352.2,hard,False,,False
+TB0051,500051,Loc,"local, 8 o'clock",Loc,"[0.2344, 0.5, 0.5, 0.7188]",pressure,Pressure,step,230.6,small,False,,False
+TB0052,500052,None,none,none,,,,none,,none,False,,False
+TB0053,500053,Scratch,"line, 2 o'clock",Scratch,"[0.6406, 0.1406, 0.7812, 0.5938]",,,none,,none,False,,False
+TB0054,500054,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,313.0,medium,False,,False
+TB0055,500055,Loc,"local, 8 o'clock",Loc,"[0.1406, 0.4531, 0.3438, 0.6875]",pressure,Pressure,spike,66.4,small,False,,False
+TB0056,500056,Center,center,Center,"[0.375, 0.375, 0.5938, 0.6719]",gas_flow,Gas5Flow,step,136.8,medium,False,,False
+TB0057,500057,Donut,middle ring,Donut,"[0.1562, 0.1406, 0.8438, 0.8125]",,,none,,none,False,,False
+TB0058,500058,None,none,none,,,,none,,none,False,,False
+TB0059,500059,None,none,none,,,,none,,none,False,,False
+TB0060,500060,Loc,"local, 6 o'clock",Loc,"[0.4531, 0.5469, 0.6562, 0.75]",pressure,Pressure,step,283.8,hard,False,,False
+TB0061,500061,Center,center,Center,"[0.3281, 0.25, 0.6719, 0.6719]",gas_flow,Gas5Flow,step,296.5,medium,False,,False
+TB0062,500062,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,142.6,large,False,,False
+TB0063,500063,None,none,none,,,,none,,none,False,,False
+TB0064,500064,Edge-Loc,"edge, 11 o'clock",Edge-Loc,"[0.0625, 0.0, 0.5, 0.2656]",temperature,Heater2Temp;Heater4Temp,spike,498.7,large,False,,False
+TB0065,500065,Scratch,"line, 6 o'clock",Scratch,"[0.3125, 0.5938, 0.7188, 0.8281]",,,none,,none,False,SourceRFReflectedPower,False
+TB0066,500066,None,none,none,,,,none,,none,False,,False
+TB0067,500067,None,none,none,,,,none,,none,False,,False
+TB0068,500068,None,none,none,,,,none,,none,False,,False
+TB0069,500069,Scratch,"line, 11 o'clock",Scratch,"[0.1719, 0.25, 0.5781, 0.375]",,,none,,none,False,Heater2Temp,False
+TB0070,500070,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,133.1,small,False,,False
+TB0071,500071,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0938, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,111.0,small,False,,False
+TB0072,500072,Loc,"local, 1 o'clock",Loc,"[0.4844, 0.2344, 0.7188, 0.4688]",pressure,Pressure,step,81.4,medium,False,,False
+TB0073,500073,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,110.9,medium,False,,False
+TB0074,500074,None,none,none,,,,none,,none,True,SourceRFLoadPower,False
+TB0075,500075,Scratch,"line, 1 o'clock",Scratch,"[0.4844, 0.0625, 0.6094, 0.4688]",,,none,,none,False,,False
+TB0076,500076,Donut,middle ring,Donut,"[0.1719, 0.1719, 0.8281, 0.8281]",,,none,,none,False,,False
+TB0077,500077,Edge-Loc,"edge, 1 o'clock",Edge-Loc,"[0.4531, 0.0, 0.9531, 0.3125]",temperature,Heater2Temp;Heater4Temp,spike,247.5,small,False,,False
+TB0078,500078,Edge-Loc,"edge, 2 o'clock",Edge-Loc,"[0.8281, 0.1406, 1.0, 0.625]",temperature,Heater2Temp;Heater4Temp,spike,140.1,medium,False,,False
+TB0079,500079,Center,center,Center,"[0.3125, 0.375, 0.625, 0.7188]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,step,378.4,small,False,,False
+TB0080,500080,None,none,none,,,,none,,none,False,PlatenRFReflectedPower,False
+TB0081,500081,Loc,"local, 7 o'clock",Loc,"[0.1719, 0.5781, 0.4375, 0.8438]",pressure,Pressure,spike,168.2,small,False,,False
+TB0082,500082,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,91.8,small,False,,False
+TB0083,500083,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0084,500084,None,none,none,,,,none,,none,False,SourceRFLoadPower,False
+TB0085,500085,Donut,middle ring,Donut,"[0.2031, 0.1875, 0.7969, 0.7656]",,,none,,none,False,PlatenRFReflectedPower,False
+TB0086,500086,Center,center,Center,"[0.3438, 0.3906, 0.6094, 0.6562]",gas_flow,Gas5Flow,step,266.6,small,False,PlatenDcBias,False
+TB0087,500087,None,none,none,,,,none,,none,False,,False
+TB0088,500088,Center,center,Center,"[0.2656, 0.2812, 0.7656, 0.7812]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,step,105.5,small,False,,False
+TB0089,500089,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0090,500090,Center,center,Center,"[0.3438, 0.3438, 0.6094, 0.625]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,step,86.0,hard,False,,False
+TB0091,500091,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,197.7,medium,False,,False
+TB0092,500092,Edge-Loc,"edge, 10 o'clock",Edge-Loc,"[0.0, 0.0312, 0.3438, 0.6562]",temperature,Heater2Temp;Heater4Temp,spike,485.4,medium,False,Pressure,False
+TB0093,500093,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,107.9,large,False,,False
+TB0094,500094,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,139.2,large,False,,False
+TB0095,500095,Edge-Loc,"edge, 1 o'clock",Edge-Loc,"[0.6562, 0.0312, 0.9219, 0.2344]",temperature,Heater2Temp;Heater4Temp,spike,249.9,small,False,,False
+TB0096,500096,Edge-Loc,"edge, 12 o'clock",Edge-Loc,"[0.375, 0.0, 0.6875, 0.0938]",temperature,Heater2Temp;Heater4Temp,spike,220.5,hard,False,,False
+TB0097,500097,None,none,none,,,,none,,none,False,,False
+TB0098,500098,None,none,none,,,,none,,none,False,,False
+TB0099,500099,Center,center,Center,"[0.375, 0.3438, 0.625, 0.5938]",gas_flow,Gas4Flow,step,374.4,hard,False,,False
+TB0100,500100,None,none,none,,,,none,,none,False,,False
+TB0101,500101,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,184.0,small,False,,False
+TB0102,500102,None,none,none,,,,none,,none,False,,False
+TB0103,500103,Loc,"local, 5 o'clock",Loc,"[0.5156, 0.6406, 0.6562, 0.7812]",pressure,Pressure,spike,375.8,large,False,,False
+TB0104,500104,Loc,"local, 12 o'clock",Loc,"[0.4531, 0.2812, 0.5781, 0.4062]",pressure,Pressure,spike,180.1,hard,False,Heater4Temp,False
+TB0105,500105,Loc,"local, 7 o'clock",Loc,"[0.3438, 0.5781, 0.5469, 0.7812]",pressure,Pressure,step,229.4,hard,False,,False
+TB0106,500106,Donut,middle ring,Donut,"[0.1562, 0.2031, 0.8438, 0.7969]",,,none,,none,False,,False
+TB0107,500107,None,none,none,,,,none,,none,False,SourceRFLoadPower,False
+TB0108,500108,None,none,none,,,,none,,none,False,Gas5Flow,False
+TB0109,500109,Donut,middle ring,Donut,"[0.1875, 0.1875, 0.8125, 0.8125]",,,none,,none,False,,False
+TB0110,500110,Donut,middle ring,Donut,"[0.1719, 0.2344, 0.8281, 0.7656]",,,none,,none,False,,False
+TB0111,500111,None,none,none,,,,none,,none,False,,False
+TB0112,500112,Center,center,Center,"[0.3906, 0.3906, 0.6719, 0.6719]",gas_flow,Gas4Flow,drift,293.6,hard,False,Gas4Flow,True
+TB0113,500113,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,243.4,hard,False,,False
+TB0114,500114,Donut,middle ring,Donut,"[0.1875, 0.125, 0.8906, 0.8594]",,,none,,none,False,,False
+TB0115,500115,None,none,none,,,,none,,none,True,,False
+TB0116,500116,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,114.7,hard,False,PlatenRFTuningCapacitor,False
+TB0117,500117,None,none,none,,,,none,,none,True,,False
+TB0118,500118,Donut,middle ring,Donut,"[0.1094, 0.1875, 0.8906, 0.8125]",,,none,,none,False,,False
+TB0119,500119,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,204.8,large,False,,False
+TB0120,500120,Center,center,Center,"[0.3125, 0.3594, 0.7031, 0.7344]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,drift,257.0,large,False,,False
+TB0121,500121,Edge-Loc,"edge, 7 o'clock",Edge-Loc,"[0.1719, 0.8281, 0.4531, 1.0]",temperature,Heater2Temp;Heater4Temp,spike,303.2,small,False,,False
+TB0122,500122,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0123,500123,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,78.7,hard,False,,False
+TB0124,500124,None,none,none,,,,none,,none,False,,False
+TB0125,500125,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0126,500126,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0127,500127,None,none,none,,,,none,,none,True,,False
+TB0128,500128,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,PlatenRFReflectedPower,False
+TB0129,500129,Edge-Loc,"edge, 7 o'clock",Edge-Loc,"[0.0469, 0.7031, 0.5156, 1.0]",temperature,Heater2Temp;Heater4Temp,spike,235.2,medium,False,,False
+TB0130,500130,Scratch,"line, center",Scratch,"[0.4844, 0.1406, 0.5781, 0.6875]",,,none,,none,False,,False
+TB0131,500131,Edge-Loc,"edge, 11 o'clock",Edge-Loc,"[0.0625, 0.0469, 0.2969, 0.2656]",temperature,Heater2Temp;Heater4Temp,spike,324.6,hard,False,SourceRFReflectedPower,False
+TB0132,500132,Edge-Loc,"edge, 12 o'clock",Edge-Loc,"[0.1406, 0.0, 0.7812, 0.1719]",temperature,Heater2Temp;Heater4Temp,spike,91.7,small,False,Heater2Temp,True
+TB0133,500133,None,none,none,,,,none,,none,False,,False
+TB0134,500134,Loc,"local, 5 o'clock",Loc,"[0.5469, 0.6094, 0.7812, 0.8594]",pressure,Pressure,step,252.1,hard,False,,False
+TB0135,500135,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,133.0,small,False,,False
+TB0136,500136,Center,center,Center,"[0.4062, 0.4062, 0.6094, 0.625]",gas_flow,Gas4Flow,step,144.5,small,False,,False
+TB0137,500137,None,none,none,,,,none,,none,False,,False
+TB0138,500138,None,none,none,,,,none,,none,True,,False
+TB0139,500139,Loc,"local, 2 o'clock",Loc,"[0.6406, 0.2812, 0.8438, 0.4844]",pressure,Pressure,step,238.3,small,False,,False
+TB0140,500140,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,265.7,small,False,,False
+TB0141,500141,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,139.6,small,False,,False
+TB0142,500142,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,187.2,large,False,,False
+TB0143,500143,None,none,none,,,,none,,none,True,Heater2Temp,False
+TB0144,500144,None,none,none,,,,none,,none,False,,False
+TB0145,500145,Loc,"local, 8 o'clock",Loc,"[0.1406, 0.4688, 0.3438, 0.6875]",pressure,Pressure,spike,266.3,medium,False,,False
+TB0146,500146,Edge-Ring,full edge,Edge-Ring,"[0.0156, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,199.8,small,False,,False
+TB0147,500147,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,75.3,large,False,PlatenDcBias,False
+TB0148,500148,Donut,middle ring,Donut,"[0.2656, 0.2656, 0.7656, 0.7656]",,,none,,none,False,,False
+TB0149,500149,None,none,none,,,,none,,none,False,,False
+TB0150,500150,Scratch,"line, 11 o'clock",Scratch,"[0.4062, 0.1406, 0.4688, 0.5625]",,,none,,none,False,,False
+TB0151,500151,Donut,middle ring,Donut,"[0.1875, 0.1875, 0.8125, 0.8125]",,,none,,none,False,,False
+TB0152,500152,None,none,none,,,,none,,none,False,,False
+TB0153,500153,Scratch,"line, 2 o'clock",Scratch,"[0.5938, 0.2656, 0.7031, 0.5938]",,,none,,none,False,,False
+TB0154,500154,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,223.6,hard,False,SourceRFReflectedPower,False
+TB0155,500155,Loc,"local, 9 o'clock",Loc,"[0.2344, 0.3906, 0.4844, 0.6562]",pressure,Pressure,step,192.6,medium,False,,False
+TB0156,500156,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0157,500157,Center,center,Center,"[0.3594, 0.3281, 0.6562, 0.625]",gas_flow,Gas5Flow,drift,210.9,hard,False,,False
+TB0158,500158,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0159,500159,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0160,500160,Loc,"local, 1 o'clock",Loc,"[0.5625, 0.2031, 0.7188, 0.3594]",pressure,Pressure,step,422.7,medium,False,,False
+TB0161,500161,Donut,middle ring,Donut,"[0.1719, 0.2188, 0.8281, 0.7812]",,,none,,none,False,,False
+TB0162,500162,Loc,"local, 11 o'clock",Loc,"[0.3125, 0.1719, 0.4844, 0.3438]",pressure,Pressure,spike,372.7,medium,False,,False
+TB0163,500163,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,258.4,hard,False,,False
+TB0164,500164,Scratch,"line, center",Scratch,"[0.2812, 0.2969, 0.5625, 0.6719]",,,none,,none,False,,False
+TB0165,500165,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,78.8,hard,False,,False
+TB0166,500166,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,239.6,small,False,,False
+TB0167,500167,Center,center,Center,"[0.3281, 0.3438, 0.6094, 0.625]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,drift,276.5,medium,False,PlatenDcBias,False
+TB0168,500168,Edge-Loc,"edge, 11 o'clock",Edge-Loc,"[0.0781, 0.0, 0.4844, 0.25]",temperature,Heater2Temp;Heater4Temp,spike,430.1,large,False,Gas5Flow,False
+TB0169,500169,None,none,none,,,,none,,none,False,PlatenDcBias,False
+TB0170,500170,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0625, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,151.6,medium,False,,False
+TB0171,500171,Center,center,Center,"[0.2656, 0.3281, 0.6719, 0.7188]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,drift,70.1,hard,False,,False
+TB0172,500172,None,none,none,,,,none,,none,False,,False
+TB0173,500173,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,216.2,hard,False,,False
+TB0174,500174,Loc,"local, 7 o'clock",Loc,"[0.2812, 0.5312, 0.5469, 0.7969]",pressure,Pressure,spike,70.2,small,False,,False
+TB0175,500175,Edge-Loc,"edge, 7 o'clock",Edge-Loc,"[0.0781, 0.75, 0.4688, 1.0]",temperature,Heater2Temp;Heater4Temp,spike,427.2,small,False,,False
+TB0176,500176,Center,center,Center,"[0.2656, 0.2812, 0.7031, 0.7031]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,drift,192.1,small,False,,False
+TB0177,500177,Scratch,"line, 8 o'clock",Scratch,"[0.0781, 0.4688, 0.5156, 0.7812]",,,none,,none,False,,False
+TB0178,500178,Donut,middle ring,Donut,"[0.2344, 0.2344, 0.7656, 0.7656]",,,none,,none,False,,False
+TB0179,500179,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,293.8,small,False,,False
+TB0180,500180,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,179.4,large,False,,False
+TB0181,500181,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0182,500182,Edge-Loc,"edge, 1 o'clock",Edge-Loc,"[0.4531, 0.0, 0.9531, 0.3125]",temperature,Heater2Temp;Heater4Temp,spike,71.1,small,False,Gas5Flow,False
+TB0183,500183,Scratch,"line, 11 o'clock",Scratch,"[0.2188, 0.1562, 0.4219, 0.4062]",,,none,,none,False,,False
+TB0184,500184,Loc,"local, 8 o'clock",Loc,"[0.2188, 0.5156, 0.4531, 0.7344]",pressure,Pressure,spike,444.5,medium,False,,False
+TB0185,500185,Edge-Loc,"edge, 3 o'clock",Edge-Loc,"[0.8906, 0.2812, 1.0, 0.7656]",temperature,Heater2Temp;Heater4Temp,spike,155.2,hard,False,,False
+TB0186,500186,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,85.7,hard,False,,False
+TB0187,500187,Loc,"local, 2 o'clock",Loc,"[0.5156, 0.25, 0.7344, 0.4688]",pressure,Pressure,spike,242.1,medium,False,Heater4Temp,False
+TB0188,500188,None,none,none,,,,none,,none,True,,False
+TB0189,500189,Donut,middle ring,Donut,"[0.2656, 0.2344, 0.7656, 0.75]",,,none,,none,False,,False
+TB0190,500190,Scratch,"line, 9 o'clock",Scratch,"[0.0781, 0.2812, 0.4219, 0.6094]",,,none,,none,False,,False
+TB0191,500191,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0192,500192,Donut,middle ring,Donut,"[0.1875, 0.2188, 0.8125, 0.7812]",,,none,,none,False,,False
+TB0193,500193,Donut,middle ring,Donut,"[0.1406, 0.125, 0.875, 0.8438]",,,none,,none,False,Pressure,False
+TB0194,500194,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0156, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,220.5,large,False,,False
+TB0195,500195,None,none,none,,,,none,,none,False,,False
+TB0196,500196,Edge-Loc,"edge, 10 o'clock",Edge-Loc,"[0.0, 0.1562, 0.1562, 0.5938]",temperature,Heater2Temp;Heater4Temp,spike,471.8,large,False,,False
+TB0197,500197,Scratch,"line, 6 o'clock",Scratch,"[0.25, 0.5312, 0.8281, 0.6719]",,,none,,none,False,,False
+TB0198,500198,Loc,"local, 11 o'clock",Loc,"[0.3125, 0.0938, 0.5625, 0.3594]",pressure,Pressure,step,87.4,large,False,,False
+TB0199,500199,Loc,"local, 6 o'clock",Loc,"[0.4062, 0.5625, 0.6562, 0.7812]",pressure,Pressure,spike,435.7,medium,False,,False
+TB0200,500200,None,none,none,,,,none,,none,False,,False
+TB0201,500201,Center,center,Center,"[0.3594, 0.3594, 0.5938, 0.6094]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,step,398.1,medium,False,,False
+TB0202,500202,Edge-Loc,"edge, 2 o'clock",Edge-Loc,"[0.7188, 0.0625, 1.0, 0.4844]",temperature,Heater2Temp;Heater4Temp,spike,134.0,hard,False,,False
+TB0203,500203,Scratch,"line, 3 o'clock",Scratch,"[0.5156, 0.3438, 0.9062, 0.6094]",,,none,,none,False,,False
+TB0204,500204,None,none,none,,,,none,,none,False,,False
+TB0205,500205,Edge-Loc,"edge, 11 o'clock",Edge-Loc,"[0.0781, 0.0, 0.5469, 0.25]",temperature,Heater2Temp;Heater4Temp,spike,344.7,small,False,,False
+TB0206,500206,Loc,"local, 6 o'clock",Loc,"[0.4531, 0.6094, 0.625, 0.7656]",pressure,Pressure,step,236.6,small,False,,False
+TB0207,500207,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,120.0,small,False,,False
+TB0208,500208,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,95.0,small,False,,False
+TB0209,500209,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,99.9,medium,False,,False
+TB0210,500210,None,none,none,,,,none,,none,True,PlatenDcBias,False
+TB0211,500211,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,131.1,medium,False,,False
+TB0212,500212,Edge-Loc,"edge, 8 o'clock",Edge-Loc,"[0.0156, 0.625, 0.2031, 0.8906]",temperature,Heater2Temp;Heater4Temp,spike,66.8,large,False,,False
+TB0213,500213,None,none,none,,,,none,,none,True,,False
+TB0214,500214,Loc,"local, 6 o'clock",Loc,"[0.4219, 0.7188, 0.5781, 0.8594]",pressure,Pressure,step,100.2,large,False,SourceRFLoadPower;Gas5Flow,False
+TB0215,500215,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,63.0,medium,False,Gas4Flow;PlatenDcBias,False
+TB0216,500216,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,118.8,large,False,,False
+TB0217,500217,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,244.7,hard,False,,False
+TB0218,500218,Edge-Loc,"edge, 5 o'clock",Edge-Loc,"[0.3906, 0.8281, 0.8438, 1.0]",temperature,Heater2Temp;Heater4Temp,spike,398.7,large,False,,False
+TB0219,500219,Donut,middle ring,Donut,"[0.2188, 0.2031, 0.75, 0.75]",,,none,,none,False,,False
+TB0220,500220,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,99.4,medium,False,,False
+TB0221,500221,None,none,none,,,,none,,none,True,,False
+TB0222,500222,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,225.5,medium,False,SourceRFLoadPower,False
+TB0223,500223,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,184.5,medium,False,,False
+TB0224,500224,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,PlatenRFReflectedPower,False
+TB0225,500225,Center,center,Center,"[0.3438, 0.3281, 0.5938, 0.5938]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,step,392.5,large,False,,False
+TB0226,500226,Donut,middle ring,Donut,"[0.1562, 0.1562, 0.8438, 0.8438]",,,none,,none,False,,False
+TB0227,500227,Edge-Loc,"edge, 3 o'clock",Edge-Loc,"[0.8906, 0.2969, 1.0, 0.7188]",temperature,Heater2Temp;Heater4Temp,spike,463.5,large,False,,False
+TB0228,500228,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,89.9,medium,False,,False
+TB0229,500229,Edge-Loc,"edge, 2 o'clock",Edge-Loc,"[0.7031, 0.0469, 1.0, 0.4219]",temperature,Heater2Temp;Heater4Temp,spike,423.0,medium,False,,False
+TB0230,500230,Center,center,Center,"[0.3594, 0.3281, 0.6875, 0.6094]",gas_flow,Gas4Flow,step,209.0,large,False,,False
+TB0231,500231,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,60.1,medium,False,,False
+TB0232,500232,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,PlatenDcBias;PlatenRFReflectedPower,False
+TB0233,500233,Donut,middle ring,Donut,"[0.125, 0.125, 0.875, 0.875]",,,none,,none,False,,False
+TB0234,500234,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,263.1,large,False,,False
+TB0235,500235,None,none,none,,,,none,,none,False,,False
+TB0236,500236,Edge-Loc,"edge, 2 o'clock",Edge-Loc,"[0.8125, 0.1406, 1.0, 0.4219]",temperature,Heater2Temp;Heater4Temp,spike,363.3,small,False,,False
+TB0237,500237,Scratch,"line, 6 o'clock",Scratch,"[0.4219, 0.4844, 0.5938, 1.0]",,,none,,none,False,Gas5Flow;Gas4Flow;PlatenDcBias,False
+TB0238,500238,Edge-Loc,"edge, 8 o'clock",Edge-Loc,"[0.0, 0.5469, 0.1875, 0.875]",temperature,Heater2Temp;Heater4Temp,spike,343.4,hard,False,,False
+TB0239,500239,None,none,none,,,,none,,none,True,,False
+TB0240,500240,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0241,500241,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,98.1,small,False,,False
+TB0242,500242,Edge-Loc,"edge, 10 o'clock",Edge-Loc,"[0.0, 0.0781, 0.25, 0.6094]",temperature,Heater2Temp;Heater4Temp,spike,330.8,hard,False,,False
+TB0243,500243,Center,center,Center,"[0.3281, 0.375, 0.6406, 0.6875]",gas_flow,Gas5Flow,drift,181.6,small,False,,False
+TB0244,500244,None,none,none,,,,none,,none,True,,False
+TB0245,500245,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0246,500246,Edge-Loc,"edge, 9 o'clock",Edge-Loc,"[0.0, 0.2344, 0.0938, 0.75]",temperature,Heater2Temp;Heater4Temp,spike,383.7,hard,False,,False
+TB0247,500247,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0248,500248,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,197.9,small,False,,False
+TB0249,500249,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0250,500250,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,154.8,small,False,,False
+TB0251,500251,Center,center,Center,"[0.2969, 0.2969, 0.6719, 0.6719]",gas_flow,Gas5Flow,step,410.3,hard,False,,False
+TB0252,500252,Donut,middle ring,Donut,"[0.1562, 0.1875, 0.8438, 0.8594]",,,none,,none,False,,False
+TB0253,500253,Loc,"local, 2 o'clock",Loc,"[0.6094, 0.3906, 0.75, 0.5312]",pressure,Pressure,spike,365.7,medium,False,,False
+TB0254,500254,Center,center,Center,"[0.2812, 0.2812, 0.6562, 0.6562]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,drift,122.8,large,False,,False
+TB0255,500255,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0256,500256,Center,center,Center,"[0.3594, 0.3125, 0.7188, 0.6719]",gas_flow,Gas4Flow,step,202.6,medium,False,Heater4Temp,False
+TB0257,500257,Scratch,"line, 2 o'clock",Scratch,"[0.4844, 0.2656, 0.8438, 0.4375]",,,none,,none,False,,False
+TB0258,500258,Donut,middle ring,Donut,"[0.1719, 0.1719, 0.7656, 0.7969]",,,none,,none,False,Pressure,False
+TB0259,500259,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0260,500260,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,77.0,small,False,,False
+TB0261,500261,None,none,none,,,,none,,none,False,,False
+TB0262,500262,None,none,none,,,,none,,none,False,,False
+TB0263,500263,None,none,none,,,,none,,none,True,,False
+TB0264,500264,None,none,none,,,,none,,none,False,,False
+TB0265,500265,None,none,none,,,,none,,none,False,,False
+TB0266,500266,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,185.4,medium,False,Pressure,True
+TB0267,500267,Donut,middle ring,Donut,"[0.2031, 0.25, 0.7969, 0.8125]",,,none,,none,False,,False
+TB0268,500268,Center,center,Center,"[0.3125, 0.2656, 0.7656, 0.7188]",gas_flow,Gas4Flow,drift,96.3,large,False,,False
+TB0269,500269,Donut,middle ring,Donut,"[0.125, 0.2031, 0.875, 0.7969]",,,none,,none,False,Heater2Temp,False
+TB0270,500270,Donut,middle ring,Donut,"[0.2344, 0.2344, 0.7656, 0.7656]",,,none,,none,False,,False
+TB0271,500271,Donut,middle ring,Donut,"[0.2031, 0.1719, 0.8281, 0.7969]",,,none,,none,False,,False
+TB0272,500272,Center,center,Center,"[0.3125, 0.3125, 0.75, 0.7344]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,drift,244.0,large,False,,False
+TB0273,500273,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0274,500274,None,none,none,,,,none,,none,False,,False
+TB0275,500275,None,none,none,,,,none,,none,False,,False
+TB0276,500276,Edge-Loc,"edge, 5 o'clock",Edge-Loc,"[0.4531, 0.7969, 0.8906, 1.0]",temperature,Heater2Temp;Heater4Temp,spike,80.1,small,False,SourceRFReflectedPower,False
+TB0277,500277,Donut,middle ring,Donut,"[0.2031, 0.2031, 0.7969, 0.7969]",,,none,,none,False,SourceRFReflectedPower,False
+TB0278,500278,None,none,none,,,,none,,none,False,,False
+TB0279,500279,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,258.5,medium,False,,False
+TB0280,500280,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,99.9,medium,False,,False
+TB0281,500281,Donut,middle ring,Donut,"[0.1562, 0.1562, 0.8438, 0.8438]",,,none,,none,False,,False
+TB0282,500282,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,162.1,medium,False,,False
+TB0283,500283,None,none,none,,,,none,,none,False,Gas5Flow,False
+TB0284,500284,None,none,none,,,,none,,none,False,,False
+TB0285,500285,Edge-Loc,"edge, 6 o'clock",Edge-Loc,"[0.3594, 0.8906, 0.7969, 1.0]",temperature,Heater2Temp;Heater4Temp,spike,381.4,medium,False,,False
+TB0286,500286,Scratch,"line, 2 o'clock",Scratch,"[0.625, 0.125, 0.7188, 0.625]",,,none,,none,False,SourceRFLoadPower,False
+TB0287,500287,Donut,middle ring,Donut,"[0.125, 0.1562, 0.875, 0.8906]",,,none,,none,False,,False
+TB0288,500288,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0289,500289,None,none,none,,,,none,,none,True,SourceRFLoadPower,False
+TB0290,500290,Donut,middle ring,Donut,"[0.2031, 0.2188, 0.7656, 0.7969]",,,none,,none,False,,False
+TB0291,500291,Scratch,"line, 7 o'clock",Scratch,"[0.3906, 0.4062, 0.4844, 0.9375]",,,none,,none,False,,False
+TB0292,500292,None,none,none,,,,none,,none,True,,False
+TB0293,500293,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,60.8,hard,False,,False
+TB0294,500294,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0295,500295,Donut,middle ring,Donut,"[0.1562, 0.2031, 0.8125, 0.8594]",,,none,,none,False,,False
+TB0296,500296,Loc,"local, 5 o'clock",Loc,"[0.5781, 0.6562, 0.7188, 0.7812]",pressure,Pressure,spike,65.9,medium,False,,False
+TB0297,500297,Edge-Loc,"edge, 4 o'clock",Edge-Loc,"[0.6875, 0.4844, 1.0, 0.9531]",temperature,Heater2Temp;Heater4Temp,spike,372.9,hard,False,,False
+TB0298,500298,Donut,middle ring,Donut,"[0.2188, 0.1875, 0.8281, 0.8125]",,,none,,none,False,,False
+TB0299,500299,Edge-Loc,"edge, 12 o'clock",Edge-Loc,"[0.1562, 0.0, 0.6406, 0.1562]",temperature,Heater2Temp;Heater4Temp,spike,205.0,large,False,,False
+TB0300,500300,Scratch,"line, 6 o'clock",Scratch,"[0.4688, 0.5312, 0.625, 0.9219]",,,none,,none,False,,False
+TB0301,500301,Donut,middle ring,Donut,"[0.1719, 0.1719, 0.8281, 0.8281]",,,none,,none,False,,False
+TB0302,500302,Scratch,"line, 7 o'clock",Scratch,"[0.0469, 0.5, 0.5781, 0.875]",,,none,,none,False,SourceRFLoadPower,False
+TB0303,500303,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0304,500304,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,148.1,medium,False,,False
+TB0305,500305,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,81.8,hard,False,,False
+TB0306,500306,None,none,none,,,,none,,none,False,PlatenDcBias,False
+TB0307,500307,Scratch,"line, 5 o'clock",Scratch,"[0.4062, 0.5938, 0.7812, 0.6875]",,,none,,none,False,,False
+TB0308,500308,None,none,none,,,,none,,none,False,,False
+TB0309,500309,Scratch,"line, 8 o'clock",Scratch,"[0.1562, 0.4219, 0.4531, 0.9219]",,,none,,none,False,,False
+TB0310,500310,None,none,none,,,,none,,none,True,,False
+TB0311,500311,None,none,none,,,,none,,none,True,,False
+TB0312,500312,Edge-Loc,"edge, 1 o'clock",Edge-Loc,"[0.6406, 0.0156, 0.9688, 0.3438]",temperature,Heater2Temp;Heater4Temp,spike,478.9,large,False,,False
+TB0313,500313,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,187.8,large,False,,False
+TB0314,500314,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,197.3,small,False,,False
+TB0315,500315,Center,center,Center,"[0.4062, 0.3438, 0.6562, 0.5938]",gas_flow,Gas5Flow,step,360.5,large,False,,False
+TB0316,500316,Edge-Loc,"edge, 7 o'clock",Edge-Loc,"[0.1094, 0.7969, 0.4375, 1.0]",temperature,Heater2Temp;Heater4Temp,spike,275.9,medium,False,,False
+TB0317,500317,None,none,none,,,,none,,none,False,Heater2Temp,False
+TB0318,500318,None,none,none,,,,none,,none,False,Gas4Flow,False
+TB0319,500319,Scratch,"line, 2 o'clock",Scratch,"[0.6094, 0.2344, 0.9062, 0.5938]",,,none,,none,False,Heater2Temp,False
+TB0320,500320,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,384.9,small,False,,False
+TB0321,500321,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,166.3,hard,False,,False
+TB0322,500322,None,none,none,,,,none,,none,False,,False
+TB0323,500323,Donut,middle ring,Donut,"[0.1719, 0.1406, 0.8594, 0.8438]",,,none,,none,False,PlatenDcBias,False
+TB0324,500324,Donut,middle ring,Donut,"[0.1875, 0.2031, 0.7812, 0.8125]",,,none,,none,False,,False
+TB0325,500325,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,80.0,medium,False,,False
+TB0326,500326,Center,center,Center,"[0.3438, 0.2656, 0.7812, 0.7188]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,step,77.5,medium,False,,False
+TB0327,500327,None,none,none,,,,none,,none,False,,False
+TB0328,500328,None,none,none,,,,none,,none,True,,False
+TB0329,500329,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,84.0,hard,False,,False
+TB0330,500330,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,100.2,large,False,,False
+TB0331,500331,Scratch,"line, 7 o'clock",Scratch,"[0.2812, 0.5, 0.375, 0.9062]",,,none,,none,False,,False
+TB0332,500332,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,67.0,large,False,,False
+TB0333,500333,Loc,"local, 5 o'clock",Loc,"[0.4844, 0.6094, 0.75, 0.875]",pressure,Pressure,step,278.9,large,False,,False
+TB0334,500334,Center,center,Center,"[0.3906, 0.4062, 0.6562, 0.7031]",gas_flow,Gas4Flow,drift,220.1,large,False,Gas5Flow,False
+TB0335,500335,Donut,middle ring,Donut,"[0.2344, 0.1406, 0.7656, 0.8594]",,,none,,none,False,,False
+TB0336,500336,None,none,none,,,,none,,none,False,,False
+TB0337,500337,Edge-Loc,"edge, 6 o'clock",Edge-Loc,"[0.0938, 0.7812, 0.7344, 1.0]",temperature,Heater2Temp;Heater4Temp,spike,290.4,large,False,,False
+TB0338,500338,None,none,none,,,,none,,none,False,,False
+TB0339,500339,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,75.8,large,False,,False
+TB0340,500340,Center,center,Center,"[0.3594, 0.4219, 0.5781, 0.6719]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,drift,97.6,small,False,,False
+TB0341,500341,Edge-Loc,"edge, 2 o'clock",Edge-Loc,"[0.6406, 0.0156, 1.0, 0.625]",temperature,Heater2Temp;Heater4Temp,spike,307.4,hard,False,,False
+TB0342,500342,Loc,"local, 7 o'clock",Loc,"[0.2812, 0.6719, 0.4688, 0.875]",pressure,Pressure,spike,377.5,large,False,,False
+TB0343,500343,None,none,none,,,,none,,none,False,,False
+TB0344,500344,Center,center,Center,"[0.2969, 0.25, 0.7969, 0.7344]",gas_flow,Gas4Flow,step,365.1,hard,False,,False
+TB0345,500345,Donut,middle ring,Donut,"[0.2031, 0.25, 0.7812, 0.8125]",,,none,,none,False,,False
+TB0346,500346,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,72.0,large,False,,False
+TB0347,500347,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,231.8,large,False,,False
+TB0348,500348,None,none,none,,,,none,,none,False,,False
+TB0349,500349,Donut,middle ring,Donut,"[0.1406, 0.2344, 0.8594, 0.7656]",,,none,,none,False,,False
+TB0350,500350,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,76.2,large,False,,False
+TB0351,500351,None,none,none,,,,none,,none,False,,False
+TB0352,500352,None,none,none,,,,none,,none,False,,False
+TB0353,500353,None,none,none,,,,none,,none,False,Gas4Flow;Heater2Temp,False
+TB0354,500354,Scratch,"line, 5 o'clock",Scratch,"[0.4219, 0.7031, 0.8594, 0.7812]",,,none,,none,False,,False
+TB0355,500355,None,none,none,,,,none,,none,False,,False
+TB0356,500356,Center,center,Center,"[0.3281, 0.3125, 0.7344, 0.7812]",gas_flow,Gas4Flow,step,180.8,small,False,,False
+TB0357,500357,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,132.7,large,False,,False
+TB0358,500358,Edge-Loc,"edge, 9 o'clock",Edge-Loc,"[0.0, 0.2656, 0.0938, 0.6406]",temperature,Heater2Temp;Heater4Temp,spike,134.0,hard,False,,False
+TB0359,500359,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0360,500360,Loc,"local, 1 o'clock",Loc,"[0.5, 0.1562, 0.7188, 0.4062]",pressure,Pressure,spike,295.3,large,False,,False
+TB0361,500361,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,75.5,medium,False,,False
+TB0362,500362,Edge-Loc,"edge, 9 o'clock",Edge-Loc,"[0.0, 0.1094, 0.1875, 0.7812]",temperature,Heater2Temp;Heater4Temp,spike,147.4,hard,False,Pressure,False
+TB0363,500363,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0364,500364,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,331.6,hard,False,,False
+TB0365,500365,Center,center,Center,"[0.3438, 0.4219, 0.5781, 0.6562]",gas_flow,Gas5Flow,step,382.4,large,False,Pressure,False
+TB0366,500366,Edge-Loc,"edge, 8 o'clock",Edge-Loc,"[0.0312, 0.6719, 0.2656, 0.9375]",temperature,Heater2Temp;Heater4Temp,spike,217.7,small,False,Gas5Flow,False
+TB0367,500367,Donut,middle ring,Donut,"[0.1875, 0.1406, 0.8438, 0.7969]",,,none,,none,False,,False
+TB0368,500368,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0369,500369,Loc,"local, 10 o'clock",Loc,"[0.2031, 0.3125, 0.4375, 0.5312]",pressure,Pressure,spike,61.5,hard,False,,False
+TB0370,500370,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,74.6,hard,False,,False
+TB0371,500371,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,SourceRFReflectedPower,False
+TB0372,500372,None,none,none,,,,none,,none,False,,False
+TB0373,500373,Edge-Loc,"edge, 6 o'clock",Edge-Loc,"[0.3125, 0.8438, 0.7969, 1.0]",temperature,Heater2Temp;Heater4Temp,spike,243.5,large,False,,False
+TB0374,500374,None,none,none,,,,none,,none,True,PlatenDcBias,False
+TB0375,500375,Scratch,"line, 12 o'clock",Scratch,"[0.4062, 0.125, 0.6094, 0.5156]",,,none,,none,False,,False
+TB0376,500376,Loc,"local, 2 o'clock",Loc,"[0.5938, 0.2344, 0.8594, 0.4844]",pressure,Pressure,spike,60.4,large,False,,False
+TB0377,500377,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0378,500378,None,none,none,,,,none,,none,False,,False
+TB0379,500379,Edge-Loc,"edge, 10 o'clock",Edge-Loc,"[0.0156, 0.0938, 0.2344, 0.375]",temperature,Heater2Temp;Heater4Temp,spike,385.9,medium,False,,False
+TB0380,500380,Loc,"local, 5 o'clock",Loc,"[0.5469, 0.5312, 0.7031, 0.7031]",pressure,Pressure,step,440.7,small,False,,False
+TB0381,500381,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,204.5,medium,False,,False
+TB0382,500382,None,none,none,,,,none,,none,False,Heater2Temp,False
+TB0383,500383,Edge-Loc,"edge, 12 o'clock",Edge-Loc,"[0.1719, 0.0, 0.6875, 0.1406]",temperature,Heater2Temp;Heater4Temp,spike,474.1,large,False,,False
+TB0384,500384,Loc,"local, 5 o'clock",Loc,"[0.5, 0.6875, 0.6562, 0.8281]",pressure,Pressure,step,325.0,medium,False,Heater4Temp;PlatenDcBias,False
+TB0385,500385,Donut,middle ring,Donut,"[0.2031, 0.1562, 0.7969, 0.8438]",,,none,,none,False,,False
+TB0386,500386,Scratch,"line, 8 o'clock",Scratch,"[0.0625, 0.5625, 0.5, 0.7656]",,,none,,none,False,,False
+TB0387,500387,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0388,500388,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,204.7,small,False,,False
+TB0389,500389,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,279.2,small,False,PlatenDcBias,False
+TB0390,500390,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0391,500391,Edge-Loc,"edge, 11 o'clock",Edge-Loc,"[0.0469, 0.0, 0.5938, 0.3125]",temperature,Heater2Temp;Heater4Temp,spike,321.4,hard,False,,False
+TB0392,500392,Center,center,Center,"[0.2656, 0.2969, 0.7188, 0.7656]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,step,195.7,small,False,,False
+TB0393,500393,Center,center,Center,"[0.3125, 0.3125, 0.7188, 0.6875]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,step,403.1,hard,False,,False
+TB0394,500394,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0395,500395,Loc,"local, 10 o'clock",Loc,"[0.2656, 0.3594, 0.375, 0.4688]",pressure,Pressure,spike,245.3,medium,False,,False
+TB0396,500396,Donut,middle ring,Donut,"[0.2031, 0.2344, 0.7812, 0.8125]",,,none,,none,False,SourceRFReflectedPower,False
+TB0397,500397,None,none,none,,,,none,,none,False,PlatenDcBias,False
+TB0398,500398,Edge-Loc,"edge, 3 o'clock",Edge-Loc,"[0.8594, 0.3594, 1.0, 0.6875]",temperature,Heater2Temp;Heater4Temp,spike,160.9,small,False,,False
+TB0399,500399,None,none,none,,,,none,,none,False,,False
+TB0400,500400,Scratch,"line, 10 o'clock",Scratch,"[0.0938, 0.3125, 0.4062, 0.3438]",,,none,,none,False,,False
+TB0401,500401,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0402,500402,Edge-Loc,"edge, 3 o'clock",Edge-Loc,"[0.8594, 0.3438, 1.0, 0.7031]",temperature,Heater2Temp;Heater4Temp,spike,149.0,large,False,,False
+TB0403,500403,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,182.9,large,False,,False
+TB0404,500404,Donut,middle ring,Donut,"[0.1875, 0.2656, 0.8125, 0.7344]",,,none,,none,False,,False
+TB0405,500405,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0406,500406,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,81.3,hard,False,,False
+TB0407,500407,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,209.6,hard,False,,False
+TB0408,500408,Center,center,Center,"[0.4219, 0.3906, 0.6562, 0.5938]",gas_flow,Gas4Flow,drift,196.0,medium,False,,False
+TB0409,500409,Scratch,"line, 5 o'clock",Scratch,"[0.5156, 0.5156, 0.875, 0.8438]",,,none,,none,False,,False
+TB0410,500410,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0411,500411,Donut,middle ring,Donut,"[0.3125, 0.2656, 0.75, 0.7344]",,,none,,none,False,,False
+TB0412,500412,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,70.1,hard,False,,False
+TB0413,500413,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,117.2,medium,False,,False
+TB0414,500414,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,PlatenDcBias,False
+TB0415,500415,None,none,none,,,,none,,none,False,,False
+TB0416,500416,Center,center,Center,"[0.2656, 0.2656, 0.6875, 0.6875]",gas_flow,Gas5Flow,drift,109.1,hard,False,PlatenRFReflectedPower,False
+TB0417,500417,Edge-Loc,"edge, 9 o'clock",Edge-Loc,"[0.0, 0.3906, 0.125, 0.6562]",temperature,Heater2Temp;Heater4Temp,spike,336.3,hard,False,PlatenRFTuningCapacitor,False
+TB0418,500418,Scratch,"line, 9 o'clock",Scratch,"[0.1719, 0.375, 0.4375, 0.7031]",,,none,,none,False,,False
+TB0419,500419,Center,center,Center,"[0.3125, 0.3438, 0.6562, 0.6719]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,step,335.7,medium,False,,False
+TB0420,500420,None,none,none,,,,none,,none,True,PlatenDcBias,False
+TB0421,500421,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,93.4,medium,False,,False
+TB0422,500422,None,none,none,,,,none,,none,False,,False
+TB0423,500423,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0424,500424,None,none,none,,,,none,,none,False,,False
+TB0425,500425,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,222.1,small,False,,False
+TB0426,500426,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,106.8,large,False,,False
+TB0427,500427,None,none,none,,,,none,,none,False,,False
+TB0428,500428,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0429,500429,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0430,500430,Donut,middle ring,Donut,"[0.1094, 0.1094, 0.8906, 0.8906]",,,none,,none,False,SourceRFLoadPower,False
+TB0431,500431,Edge-Loc,"edge, 10 o'clock",Edge-Loc,"[0.0, 0.0781, 0.25, 0.7188]",temperature,Heater2Temp;Heater4Temp,spike,94.2,medium,False,,False
+TB0432,500432,Scratch,"line, 5 o'clock",Scratch,"[0.4531, 0.7188, 0.9375, 0.7969]",,,none,,none,False,,False
+TB0433,500433,Donut,middle ring,Donut,"[0.1562, 0.1562, 0.875, 0.875]",,,none,,none,False,,False
+TB0434,500434,None,none,none,,,,none,,none,False,Heater2Temp,False
+TB0435,500435,Donut,middle ring,Donut,"[0.2031, 0.25, 0.75, 0.7812]",,,none,,none,False,,False
+TB0436,500436,Center,center,Center,"[0.2656, 0.2969, 0.6875, 0.6875]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,step,252.2,large,False,,False
+TB0437,500437,Loc,"local, 6 o'clock",Loc,"[0.3594, 0.6094, 0.5469, 0.8438]",pressure,Pressure,step,94.2,small,False,,False
+TB0438,500438,Center,center,Center,"[0.2812, 0.2969, 0.6562, 0.6719]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,drift,138.9,large,False,SourceRFReflectedPower,True
+TB0439,500439,None,none,none,,,,none,,none,False,,False
+TB0440,500440,Donut,middle ring,Donut,"[0.25, 0.1719, 0.75, 0.8281]",,,none,,none,False,,False
+TB0441,500441,Loc,"local, 12 o'clock",Loc,"[0.4219, 0.0781, 0.6719, 0.3438]",pressure,Pressure,spike,137.6,medium,False,,False
+TB0442,500442,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0443,500443,None,none,none,,,,none,,none,False,,False
+TB0444,500444,Center,center,Center,"[0.375, 0.375, 0.6406, 0.6406]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,step,81.5,small,False,,False
+TB0445,500445,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,82.0,large,False,SourceRFLoadPower,False
+TB0446,500446,Loc,"local, 8 o'clock",Loc,"[0.2031, 0.5625, 0.4531, 0.8281]",pressure,Pressure,step,423.9,small,False,,False
+TB0447,500447,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0448,500448,Scratch,"line, 10 o'clock",Scratch,"[0.0156, 0.3438, 0.5938, 0.4219]",,,none,,none,False,,False
+TB0449,500449,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0450,500450,Donut,middle ring,Donut,"[0.1875, 0.1406, 0.8594, 0.8438]",,,none,,none,False,PlatenRFTuningCapacitor,False
+TB0451,500451,Scratch,"line, 5 o'clock",Scratch,"[0.3906, 0.5938, 0.7812, 0.7969]",,,none,,none,False,PlatenDcBias,False
+TB0452,500452,Donut,middle ring,Donut,"[0.2031, 0.1094, 0.7969, 0.8906]",,,none,,none,False,,False
+TB0453,500453,None,none,none,,,,none,,none,False,PlatenRFReflectedPower,False
+TB0454,500454,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,277.4,medium,False,SourceRFLoadPower,False
+TB0455,500455,Donut,middle ring,Donut,"[0.2031, 0.1719, 0.8281, 0.7969]",,,none,,none,False,SourceRFLoadPower,False
+TB0456,500456,Edge-Ring,full edge,Edge-Ring,"[0.0312, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,74.8,medium,False,,False
+TB0457,500457,Donut,middle ring,Donut,"[0.1406, 0.1406, 0.8594, 0.8594]",,,none,,none,False,,False
+TB0458,500458,None,none,none,,,,none,,none,True,,False
+TB0459,500459,Edge-Loc,"edge, 3 o'clock",Edge-Loc,"[0.9062, 0.25, 1.0, 0.6094]",temperature,Heater2Temp;Heater4Temp,spike,94.7,hard,False,,False
+TB0460,500460,Center,center,Center,"[0.2656, 0.2812, 0.6719, 0.6875]",gas_flow,Gas5Flow,step,211.7,hard,False,,False
+TB0461,500461,Donut,middle ring,Donut,"[0.2812, 0.2188, 0.7188, 0.7812]",,,none,,none,False,,False
+TB0462,500462,None,none,none,,,,none,,none,True,,False
+TB0463,500463,None,none,none,,,,none,,none,False,,False
+TB0464,500464,None,none,none,,,,none,,none,True,,False
+TB0465,500465,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,82.9,small,False,,False
+TB0466,500466,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,140.0,large,False,,False
+TB0467,500467,Scratch,"line, center",Scratch,"[0.2969, 0.2031, 0.5781, 0.6406]",,,none,,none,False,,False
+TB0468,500468,Scratch,"line, center",Scratch,"[0.25, 0.2812, 0.6406, 0.7031]",,,none,,none,False,,False
+TB0469,500469,None,none,none,,,,none,,none,False,,False
+TB0470,500470,Loc,"local, 8 o'clock",Loc,"[0.1719, 0.4844, 0.4375, 0.7656]",pressure,Pressure,step,211.2,large,False,PlatenDcBias,False
+TB0471,500471,None,none,none,,,,none,,none,False,,False
+TB0472,500472,None,none,none,,,,none,,none,False,,False
+TB0473,500473,Loc,"local, 11 o'clock",Loc,"[0.2188, 0.2188, 0.4375, 0.4531]",pressure,Pressure,spike,277.4,hard,False,,False
+TB0474,500474,None,none,none,,,,none,,none,False,Gas5Flow,False
+TB0475,500475,Loc,"local, 5 o'clock",Loc,"[0.4844, 0.5625, 0.6875, 0.8125]",pressure,Pressure,spike,300.7,medium,False,,False
+TB0476,500476,Scratch,"line, 2 o'clock",Scratch,"[0.6094, 0.0781, 0.7812, 0.5781]",,,none,,none,False,PlatenDcBias,False
+TB0477,500477,Scratch,"line, 5 o'clock",Scratch,"[0.625, 0.5938, 0.8438, 0.9062]",,,none,,none,False,Heater2Temp,False
+TB0478,500478,None,none,none,,,,none,,none,False,,False
+TB0479,500479,None,none,none,,,,none,,none,True,,False
+TB0480,500480,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,79.6,large,False,,False
+TB0481,500481,Donut,middle ring,Donut,"[0.25, 0.1875, 0.75, 0.8125]",,,none,,none,False,,False
+TB0482,500482,None,none,none,,,,none,,none,True,,False
+TB0483,500483,Center,center,Center,"[0.3594, 0.375, 0.5938, 0.6094]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,drift,195.6,large,False,,False
+TB0484,500484,Donut,middle ring,Donut,"[0.1719, 0.1875, 0.8438, 0.8438]",,,none,,none,False,,False
+TB0485,500485,Center,center,Center,"[0.3438, 0.3906, 0.6562, 0.6875]",gas_flow,Gas5Flow,drift,126.8,hard,False,,False
+TB0486,500486,None,none,none,,,,none,,none,False,,False
+TB0487,500487,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0488,500488,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,SourceRFReflectedPower,False
+TB0489,500489,None,none,none,,,,none,,none,False,,False
+TB0490,500490,Edge-Loc,"edge, 10 o'clock",Edge-Loc,"[0.0156, 0.1094, 0.2031, 0.3906]",temperature,Heater2Temp;Heater4Temp,spike,470.9,medium,False,,False
+TB0491,500491,None,none,none,,,,none,,none,False,,False
+TB0492,500492,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 0.9062, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,146.5,large,False,,False
+TB0493,500493,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,237.9,hard,False,Gas4Flow,False
+TB0494,500494,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,Gas4Flow,False
+TB0495,500495,None,none,none,,,,none,,none,False,,False
+TB0496,500496,None,none,none,,,,none,,none,True,,False
+TB0497,500497,None,none,none,,,,none,,none,False,,False
+TB0498,500498,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,121.6,small,False,,False
+TB0499,500499,None,none,none,,,,none,,none,True,SourceRFLoadPower;PlatenRFReflectedPower,False
+TB0500,500500,None,none,none,,,,none,,none,False,,False
+TB0501,500501,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,62.3,medium,False,,False
+TB0502,500502,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,Pressure;Heater2Temp,False
+TB0503,500503,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,80.4,medium,False,,False
+TB0504,500504,Edge-Loc,"edge, 1 o'clock",Edge-Loc,"[0.4219, 0.0, 0.8438, 0.1719]",temperature,Heater2Temp;Heater4Temp,spike,442.6,medium,False,,False
+TB0505,500505,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0506,500506,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,123.0,large,False,,False
+TB0507,500507,None,none,none,,,,none,,none,True,,False
+TB0508,500508,Loc,"local, 6 o'clock",Loc,"[0.3594, 0.6562, 0.5312, 0.8281]",pressure,Pressure,step,236.4,medium,False,,False
+TB0509,500509,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,89.4,small,False,Heater4Temp,False
+TB0510,500510,Edge-Loc,"edge, 12 o'clock",Edge-Loc,"[0.4062, 0.0, 0.7812, 0.125]",temperature,Heater2Temp;Heater4Temp,spike,244.7,small,False,,False
+TB0511,500511,Loc,"local, 9 o'clock",Loc,"[0.1719, 0.3906, 0.3438, 0.5469]",pressure,Pressure,step,276.6,hard,False,,False
+TB0512,500512,Donut,middle ring,Donut,"[0.1719, 0.1719, 0.8281, 0.8281]",,,none,,none,False,PlatenRFReflectedPower,False
+TB0513,500513,Loc,"local, 6 o'clock",Loc,"[0.375, 0.5469, 0.6094, 0.7969]",pressure,Pressure,spike,405.0,hard,False,,False
+TB0514,500514,Loc,"local, 10 o'clock",Loc,"[0.2344, 0.2812, 0.375, 0.4375]",pressure,Pressure,spike,198.3,hard,False,,False
+TB0515,500515,Center,center,Center,"[0.2812, 0.2812, 0.625, 0.6406]",gas_flow,Gas4Flow,drift,279.9,large,False,,False
+TB0516,500516,Loc,"local, 6 o'clock",Loc,"[0.4062, 0.6719, 0.5312, 0.7969]",pressure,Pressure,spike,232.8,hard,False,,False
+TB0517,500517,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,167.2,small,False,,False
+TB0518,500518,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0156, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,126.7,hard,False,Gas4Flow,False
+TB0519,500519,Edge-Loc,"edge, 7 o'clock",Edge-Loc,"[0.1094, 0.7812, 0.3594, 0.9844]",temperature,Heater2Temp;Heater4Temp,spike,134.9,large,False,,False
+TB0520,500520,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,133.6,hard,False,,False
+TB0521,500521,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 0.9844, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,197.9,hard,False,,False
+TB0522,500522,Loc,"local, 3 o'clock",Loc,"[0.5625, 0.3906, 0.7656, 0.5625]",pressure,Pressure,spike,66.9,small,False,,False
+TB0523,500523,Donut,middle ring,Donut,"[0.1875, 0.1875, 0.7969, 0.7656]",,,none,,none,False,,False
+TB0524,500524,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0525,500525,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,92.1,large,False,Heater4Temp,True
+TB0526,500526,Center,center,Center,"[0.3281, 0.3438, 0.6562, 0.6719]",gas_flow,Gas5Flow,step,269.0,medium,False,,False
+TB0527,500527,Center,center,Center,"[0.3594, 0.3906, 0.6094, 0.6719]",gas_flow,Gas5Flow,step,84.5,medium,False,,False
+TB0528,500528,Center,center,Center,"[0.3906, 0.3125, 0.7031, 0.6094]",gas_flow,Gas5Flow,drift,200.0,medium,False,,False
+TB0529,500529,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,77.7,medium,False,,False
+TB0530,500530,None,none,none,,,,none,,none,False,,False
+TB0531,500531,None,none,none,,,,none,,none,True,,False
+TB0532,500532,None,none,none,,,,none,,none,False,,False
+TB0533,500533,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 0.9219]",temperature,Heater2Temp;Heater4Temp,drift,276.2,medium,False,,False
+TB0534,500534,Scratch,"line, 8 o'clock",Scratch,"[0.0312, 0.4219, 0.5312, 0.7812]",,,none,,none,False,,False
+TB0535,500535,Loc,"local, 10 o'clock",Loc,"[0.1406, 0.25, 0.3594, 0.4688]",pressure,Pressure,spike,207.8,medium,False,,False
+TB0536,500536,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,155.8,hard,False,Gas5Flow,False
+TB0537,500537,Scratch,"line, 5 o'clock",Scratch,"[0.4062, 0.4531, 0.8906, 0.8125]",,,none,,none,False,,False
+TB0538,500538,None,none,none,,,,none,,none,False,,False
+TB0539,500539,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,171.9,medium,False,,False
+TB0540,500540,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0312, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,215.2,hard,False,,False
+TB0541,500541,Scratch,"line, 8 o'clock",Scratch,"[0.1406, 0.4531, 0.625, 0.7344]",,,none,,none,False,Heater4Temp,False
+TB0542,500542,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,149.4,small,False,Heater2Temp,True
+TB0543,500543,Scratch,"line, 4 o'clock",Scratch,"[0.5312, 0.5469, 0.8125, 0.7812]",,,none,,none,False,,False
+TB0544,500544,Edge-Loc,"edge, 6 o'clock",Edge-Loc,"[0.3438, 0.8906, 0.625, 1.0]",temperature,Heater2Temp;Heater4Temp,spike,253.0,medium,False,,False
+TB0545,500545,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,273.8,large,False,,False
+TB0546,500546,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0547,500547,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,194.8,medium,False,,False
+TB0548,500548,Loc,"local, 4 o'clock",Loc,"[0.6562, 0.5625, 0.8438, 0.75]",pressure,Pressure,spike,141.3,small,False,,False
+TB0549,500549,Scratch,"line, 4 o'clock",Scratch,"[0.5312, 0.25, 0.6562, 0.8594]",,,none,,none,False,,False
+TB0550,500550,None,none,none,,,,none,,none,False,,False
+TB0551,500551,Donut,middle ring,Donut,"[0.1562, 0.1562, 0.8438, 0.8438]",,,none,,none,False,,False
+TB0552,500552,Donut,middle ring,Donut,"[0.1094, 0.0938, 0.8594, 0.8125]",,,none,,none,False,,False
+TB0553,500553,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,157.3,hard,False,,False
+TB0554,500554,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,111.1,hard,False,,False
+TB0555,500555,Scratch,"line, 7 o'clock",Scratch,"[0.1094, 0.6719, 0.75, 0.7812]",,,none,,none,False,,False
+TB0556,500556,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,167.3,small,False,,False
+TB0557,500557,Scratch,"line, 9 o'clock",Scratch,"[0.2031, 0.2031, 0.5, 0.7031]",,,none,,none,False,,False
+TB0558,500558,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,149.9,medium,False,Gas4Flow,True
+TB0559,500559,Loc,"local, 5 o'clock",Loc,"[0.5156, 0.625, 0.6406, 0.7344]",pressure,Pressure,step,183.4,hard,False,,False
+TB0560,500560,Scratch,"line, 9 o'clock",Scratch,"[0.125, 0.2344, 0.4531, 0.7969]",,,none,,none,False,,False
+TB0561,500561,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0562,500562,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,89.1,medium,False,,False
+TB0563,500563,Center,center,Center,"[0.4219, 0.3438, 0.6719, 0.6094]",gas_flow,Gas5Flow,drift,134.8,hard,False,,False
+TB0564,500564,Loc,"local, 3 o'clock",Loc,"[0.5938, 0.375, 0.7812, 0.5625]",pressure,Pressure,spike,215.3,hard,False,,False
+TB0565,500565,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,191.2,medium,False,,False
+TB0566,500566,None,none,none,,,,none,,none,False,Gas5Flow,False
+TB0567,500567,None,none,none,,,,none,,none,False,PlatenDcBias,False
+TB0568,500568,Donut,middle ring,Donut,"[0.2344, 0.1875, 0.7656, 0.8125]",,,none,,none,False,,False
+TB0569,500569,Scratch,"line, 8 o'clock",Scratch,"[0.0781, 0.4844, 0.4844, 0.6719]",,,none,,none,False,,False
+TB0570,500570,Scratch,"line, 5 o'clock",Scratch,"[0.6406, 0.4531, 0.7031, 0.9219]",,,none,,none,False,,False
+TB0571,500571,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,131.3,hard,False,,False
+TB0572,500572,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0573,500573,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0574,500574,None,none,none,,,,none,,none,False,,False
+TB0575,500575,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,116.3,hard,False,,False
+TB0576,500576,None,none,none,,,,none,,none,True,,False
+TB0577,500577,Scratch,"line, 4 o'clock",Scratch,"[0.6094, 0.4062, 0.8906, 0.8594]",,,none,,none,False,,False
+TB0578,500578,Loc,"local, 11 o'clock",Loc,"[0.2344, 0.1562, 0.4844, 0.4219]",pressure,Pressure,step,374.1,hard,False,PlatenDcBias,False
+TB0579,500579,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0580,500580,Center,center,Center,"[0.2969, 0.3125, 0.6719, 0.6875]",gas_flow,Gas4Flow,drift,94.4,small,False,,False
+TB0581,500581,None,none,none,,,,none,,none,False,,False
+TB0582,500582,Loc,"local, 6 o'clock",Loc,"[0.3906, 0.5625, 0.6094, 0.75]",pressure,Pressure,spike,264.5,small,False,Gas5Flow,False
+TB0583,500583,Edge-Loc,"edge, 5 o'clock",Edge-Loc,"[0.7031, 0.7344, 0.9219, 0.9531]",temperature,Heater2Temp;Heater4Temp,spike,198.0,medium,False,,False
+TB0584,500584,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,187.1,large,False,,False
+TB0585,500585,None,none,none,,,,none,,none,False,SourceRFReflectedPower,False
+TB0586,500586,Center,center,Center,"[0.2969, 0.2969, 0.75, 0.7344]",gas_flow,Gas5Flow,step,415.3,medium,False,PlatenRFTuningCapacitor,False
+TB0587,500587,Loc,"local, 8 o'clock",Loc,"[0.1094, 0.5312, 0.375, 0.7812]",pressure,Pressure,step,391.2,medium,False,,False
+TB0588,500588,Scratch,"line, 5 o'clock",Scratch,"[0.4531, 0.3438, 0.7812, 0.8438]",,,none,,none,False,,False
+TB0589,500589,None,none,none,,,,none,,none,False,,False
+TB0590,500590,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,230.4,medium,False,,False
+TB0591,500591,None,none,none,,,,none,,none,False,,False
+TB0592,500592,Scratch,"line, 9 o'clock",Scratch,"[0.1719, 0.3125, 0.4062, 0.6562]",,,none,,none,False,PlatenRFReflectedPower,False
+TB0593,500593,Loc,"local, 1 o'clock",Loc,"[0.5156, 0.2344, 0.6719, 0.4062]",pressure,Pressure,step,249.8,large,False,,False
+TB0594,500594,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0595,500595,None,none,none,,,,none,,none,False,SourceRFLoadPower,False
+TB0596,500596,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0597,500597,Edge-Loc,"edge, 5 o'clock",Edge-Loc,"[0.4219, 0.6875, 0.9531, 1.0]",temperature,Heater2Temp;Heater4Temp,spike,421.5,small,False,,False
+TB0598,500598,Loc,"local, 2 o'clock",Loc,"[0.5625, 0.1875, 0.7969, 0.4219]",pressure,Pressure,step,143.4,hard,False,,False
+TB0599,500599,Scratch,"line, center",Scratch,"[0.3125, 0.3281, 0.5312, 0.6562]",,,none,,none,False,PlatenRFReflectedPower,False
+TB0600,500600,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 0.9531]",temperature,Heater2Temp;Heater4Temp,drift,160.9,small,False,,False
+TB0601,500601,Edge-Loc,"edge, 8 o'clock",Edge-Loc,"[0.0, 0.5, 0.25, 0.9219]",temperature,Heater2Temp;Heater4Temp,spike,126.4,hard,False,,False
+TB0602,500602,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0603,500603,Loc,"local, 5 o'clock",Loc,"[0.5, 0.6094, 0.75, 0.8281]",pressure,Pressure,step,307.6,small,False,,False
+TB0604,500604,Donut,middle ring,Donut,"[0.1875, 0.1562, 0.8594, 0.8438]",,,none,,none,False,,False
+TB0605,500605,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,191.5,small,False,,False
+TB0606,500606,Edge-Loc,"edge, 8 o'clock",Edge-Loc,"[0.0, 0.3125, 0.2031, 0.8906]",temperature,Heater2Temp;Heater4Temp,spike,238.3,medium,False,,False
+TB0607,500607,None,none,none,,,,none,,none,False,,False
+TB0608,500608,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,134.0,hard,False,,False
+TB0609,500609,Scratch,"line, 10 o'clock",Scratch,"[0.0312, 0.2344, 0.5156, 0.3906]",,,none,,none,False,,False
+TB0610,500610,Scratch,"line, 9 o'clock",Scratch,"[0.1094, 0.2656, 0.5938, 0.7031]",,,none,,none,False,,False
+TB0611,500611,Loc,"local, 8 o'clock",Loc,"[0.2969, 0.5312, 0.4531, 0.6875]",pressure,Pressure,step,438.6,large,False,,False
+TB0612,500612,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0613,500613,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0614,500614,None,none,none,,,,none,,none,False,,False
+TB0615,500615,Edge-Loc,"edge, 8 o'clock",Edge-Loc,"[0.0, 0.2812, 0.2812, 0.9531]",temperature,Heater2Temp;Heater4Temp,spike,156.8,small,False,,False
+TB0616,500616,Donut,middle ring,Donut,"[0.2344, 0.2344, 0.7656, 0.7656]",,,none,,none,False,,False
+TB0617,500617,Center,center,Center,"[0.3594, 0.3438, 0.7031, 0.6875]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,step,268.4,small,False,PlatenDcBias,False
+TB0618,500618,None,none,none,,,,none,,none,False,,False
+TB0619,500619,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,Gas4Flow,False
+TB0620,500620,Center,center,Center,"[0.3906, 0.375, 0.6719, 0.6406]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,step,195.0,hard,False,Pressure,False
+TB0621,500621,Loc,"local, 12 o'clock",Loc,"[0.4844, 0.1875, 0.6094, 0.3281]",pressure,Pressure,spike,146.5,hard,False,,False
+TB0622,500622,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,86.7,hard,False,,False
+TB0623,500623,Center,center,Center,"[0.2812, 0.3438, 0.6406, 0.6875]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,step,315.4,hard,False,PlatenRFReflectedPower,False
+TB0624,500624,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0156, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,246.2,medium,False,,False
+TB0625,500625,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,313.6,large,False,Heater4Temp;SourceRFReflectedPower,False
+TB0626,500626,Donut,middle ring,Donut,"[0.1406, 0.1094, 0.875, 0.8438]",,,none,,none,False,,False
+TB0627,500627,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,67.5,large,False,SourceRFReflectedPower,False
+TB0628,500628,Center,center,Center,"[0.2812, 0.3594, 0.6094, 0.7188]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,drift,150.9,hard,False,,False
+TB0629,500629,None,none,none,,,,none,,none,False,,False
+TB0630,500630,Center,center,Center,"[0.3125, 0.375, 0.6406, 0.7031]",gas_flow,Gas5Flow,step,176.7,medium,False,,False
+TB0631,500631,Center,center,Center,"[0.4219, 0.3906, 0.6562, 0.6094]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,step,307.6,medium,False,,False
+TB0632,500632,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,174.0,small,False,,False
+TB0633,500633,Center,center,Center,"[0.2969, 0.2812, 0.75, 0.75]",gas_flow,Gas4Flow,drift,162.1,large,False,,False
+TB0634,500634,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,216.0,medium,False,,False
+TB0635,500635,Scratch,"line, 4 o'clock",Scratch,"[0.5469, 0.4062, 0.6406, 0.7656]",,,none,,none,False,,False
+TB0636,500636,None,none,none,,,,none,,none,False,,False
+TB0637,500637,Edge-Loc,"edge, 3 o'clock",Edge-Loc,"[0.8438, 0.1562, 1.0, 0.625]",temperature,Heater2Temp;Heater4Temp,spike,160.9,medium,False,Heater2Temp,True
+TB0638,500638,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,127.5,small,False,,False
+TB0639,500639,Scratch,"line, 1 o'clock",Scratch,"[0.4531, 0.0625, 0.9531, 0.4531]",,,none,,none,False,PlatenRFTuningCapacitor,False
+TB0640,500640,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,133.0,small,False,,False
+TB0641,500641,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,170.8,large,False,,False
+TB0642,500642,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,SourceRFReflectedPower,False
+TB0643,500643,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,100.7,medium,False,,False
+TB0644,500644,Loc,"local, 10 o'clock",Loc,"[0.25, 0.2969, 0.4375, 0.4688]",pressure,Pressure,spike,349.7,large,False,,False
+TB0645,500645,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,229.2,large,False,,False
+TB0646,500646,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0647,500647,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,Pressure,False
+TB0648,500648,Loc,"local, 2 o'clock",Loc,"[0.5312, 0.1719, 0.7969, 0.4375]",pressure,Pressure,step,416.0,large,False,,False
+TB0649,500649,None,none,none,,,,none,,none,False,,False
+TB0650,500650,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0651,500651,Edge-Loc,"edge, 5 o'clock",Edge-Loc,"[0.4844, 0.5781, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,spike,349.9,large,False,,False
+TB0652,500652,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0653,500653,Loc,"local, 10 o'clock",Loc,"[0.2031, 0.2812, 0.375, 0.4531]",pressure,Pressure,step,188.1,large,False,Pressure,True
+TB0654,500654,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,177.3,small,False,,False
+TB0655,500655,Loc,"local, 9 o'clock",Loc,"[0.1719, 0.4219, 0.3438, 0.5938]",pressure,Pressure,step,277.2,small,False,,False
+TB0656,500656,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0312, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,260.4,small,False,,False
+TB0657,500657,Scratch,"line, 12 o'clock",Scratch,"[0.3438, 0.1719, 0.6094, 0.5312]",,,none,,none,False,,False
+TB0658,500658,Loc,"local, 7 o'clock",Loc,"[0.3438, 0.5781, 0.5, 0.7188]",pressure,Pressure,spike,163.7,large,False,,False
+TB0659,500659,Loc,"local, 12 o'clock",Loc,"[0.4844, 0.125, 0.6875, 0.3438]",pressure,Pressure,step,439.9,large,False,,False
+TB0660,500660,Scratch,"line, 6 o'clock",Scratch,"[0.3594, 0.5312, 0.6875, 0.7188]",,,none,,none,False,,False
+TB0661,500661,Scratch,"line, 7 o'clock",Scratch,"[0.1406, 0.5312, 0.4219, 0.9219]",,,none,,none,False,,False
+TB0662,500662,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0663,500663,Edge-Loc,"edge, 10 o'clock",Edge-Loc,"[0.0, 0.1094, 0.2031, 0.4219]",temperature,Heater2Temp;Heater4Temp,spike,319.5,large,False,,False
+TB0664,500664,None,none,none,,,,none,,none,False,,False
+TB0665,500665,Loc,"local, 4 o'clock",Loc,"[0.6094, 0.4375, 0.8438, 0.6875]",pressure,Pressure,spike,329.3,hard,False,,False
+TB0666,500666,Loc,"local, 5 o'clock",Loc,"[0.5312, 0.5781, 0.7031, 0.75]",pressure,Pressure,step,357.5,small,False,,False
+TB0667,500667,Edge-Loc,"edge, 2 o'clock",Edge-Loc,"[0.75, 0.0781, 0.9844, 0.3906]",temperature,Heater2Temp;Heater4Temp,spike,452.1,large,False,,False
+TB0668,500668,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0669,500669,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,171.1,large,False,Gas5Flow,False
+TB0670,500670,None,none,none,,,,none,,none,False,Gas4Flow,False
+TB0671,500671,Edge-Loc,"edge, 10 o'clock",Edge-Loc,"[0.0, 0.0781, 0.25, 0.4688]",temperature,Heater2Temp;Heater4Temp,spike,332.7,large,False,,False
+TB0672,500672,Donut,middle ring,Donut,"[0.1406, 0.1875, 0.8594, 0.875]",,,none,,none,False,PlatenDcBias,False
+TB0673,500673,Center,center,Center,"[0.3125, 0.2969, 0.7031, 0.6875]",gas_flow,Gas5Flow,step,312.7,hard,False,Heater4Temp,False
+TB0674,500674,Scratch,"line, 11 o'clock",Scratch,"[0.25, 0.0781, 0.4375, 0.6719]",,,none,,none,False,,False
+TB0675,500675,Donut,middle ring,Donut,"[0.0938, 0.0938, 0.9062, 0.9062]",,,none,,none,False,PlatenRFReflectedPower,False
+TB0676,500676,Donut,middle ring,Donut,"[0.2344, 0.1875, 0.7656, 0.8125]",,,none,,none,False,PlatenRFReflectedPower,False
+TB0677,500677,None,none,none,,,,none,,none,True,,False
+TB0678,500678,None,none,none,,,,none,,none,False,,False
+TB0679,500679,Edge-Loc,"edge, 2 o'clock",Edge-Loc,"[0.625, 0.0156, 1.0, 0.4531]",temperature,Heater2Temp;Heater4Temp,spike,147.6,medium,False,,False
+TB0680,500680,Edge-Loc,"edge, 4 o'clock",Edge-Loc,"[0.7656, 0.5312, 1.0, 0.9062]",temperature,Heater2Temp;Heater4Temp,spike,225.6,small,False,,False
+TB0681,500681,Center,center,Center,"[0.2969, 0.2812, 0.6406, 0.6406]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,drift,222.7,medium,False,,False
+TB0682,500682,Center,center,Center,"[0.2812, 0.2031, 0.7656, 0.6875]",gas_flow,Gas4Flow,drift,108.2,small,False,,False
+TB0683,500683,Edge-Loc,"edge, 7 o'clock",Edge-Loc,"[0.0781, 0.7344, 0.4375, 1.0]",temperature,Heater2Temp;Heater4Temp,spike,496.1,small,False,,False
+TB0684,500684,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0685,500685,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,284.5,hard,False,,False
+TB0686,500686,None,none,none,,,,none,,none,True,Gas4Flow,False
+TB0687,500687,Loc,"local, 12 o'clock",Loc,"[0.4688, 0.25, 0.5938, 0.4062]",pressure,Pressure,spike,317.5,small,False,,False
+TB0688,500688,Loc,"local, 5 o'clock",Loc,"[0.5156, 0.625, 0.7656, 0.875]",pressure,Pressure,step,429.6,medium,False,SourceRFReflectedPower,False
+TB0689,500689,None,none,none,,,,none,,none,False,,False
+TB0690,500690,Edge-Loc,"edge, 9 o'clock",Edge-Loc,"[0.0, 0.1406, 0.1562, 0.7969]",temperature,Heater2Temp;Heater4Temp,spike,97.5,small,False,SourceRFLoadPower,False
+TB0691,500691,Scratch,"line, 2 o'clock",Scratch,"[0.5625, 0.2031, 0.75, 0.625]",,,none,,none,False,,False
+TB0692,500692,Center,center,Center,"[0.3906, 0.3594, 0.6719, 0.625]",gas_flow,Gas5Flow,drift,262.4,large,False,,False
+TB0693,500693,Scratch,"line, 4 o'clock",Scratch,"[0.4062, 0.5469, 0.9375, 0.7656]",,,none,,none,False,,False
+TB0694,500694,None,none,none,,,,none,,none,False,,False
+TB0695,500695,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,169.8,hard,False,,False
+TB0696,500696,Center,center,Center,"[0.2812, 0.2812, 0.7188, 0.7188]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,drift,156.9,large,False,,False
+TB0697,500697,None,none,none,,,,none,,none,False,,False
+TB0698,500698,Edge-Loc,"edge, 10 o'clock",Edge-Loc,"[0.0, 0.0469, 0.2812, 0.4375]",temperature,Heater2Temp;Heater4Temp,spike,102.3,large,False,,False
+TB0699,500699,Loc,"local, 2 o'clock",Loc,"[0.6562, 0.25, 0.8438, 0.4375]",pressure,Pressure,step,375.1,large,False,,False
+TB0700,500700,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,Gas4Flow,False
+TB0701,500701,Center,center,Center,"[0.25, 0.3125, 0.7031, 0.7031]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,step,204.2,hard,False,,False
+TB0702,500702,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,PlatenRFTuningCapacitor,False
+TB0703,500703,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0156, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,272.2,hard,False,Pressure,False
+TB0704,500704,Donut,middle ring,Donut,"[0.2188, 0.1406, 0.7812, 0.8594]",,,none,,none,False,,False
+TB0705,500705,Loc,"local, 11 o'clock",Loc,"[0.3438, 0.1562, 0.4844, 0.2969]",pressure,Pressure,step,135.2,hard,False,,False
+TB0706,500706,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,119.9,small,False,,False
+TB0707,500707,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0708,500708,Donut,middle ring,Donut,"[0.2031, 0.1875, 0.7969, 0.7656]",,,none,,none,False,,False
+TB0709,500709,Center,center,Center,"[0.2344, 0.2344, 0.6719, 0.6719]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,drift,136.2,small,False,,False
+TB0710,500710,None,none,none,,,,none,,none,True,,False
+TB0711,500711,Donut,middle ring,Donut,"[0.1719, 0.1719, 0.8281, 0.8281]",,,none,,none,False,SourceRFLoadPower,False
+TB0712,500712,Edge-Loc,"edge, 10 o'clock",Edge-Loc,"[0.0156, 0.0781, 0.2656, 0.4062]",temperature,Heater2Temp;Heater4Temp,spike,398.9,medium,False,,False
+TB0713,500713,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,70.9,hard,False,,False
+TB0714,500714,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,Gas4Flow,False
+TB0715,500715,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,94.5,hard,False,,False
+TB0716,500716,None,none,none,,,,none,,none,False,,False
+TB0717,500717,None,none,none,,,,none,,none,False,,False
+TB0718,500718,Edge-Ring,full edge,Edge-Ring,"[0.0469, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,272.6,large,False,,False
+TB0719,500719,Center,center,Center,"[0.3438, 0.3906, 0.5625, 0.5781]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,step,154.7,medium,False,,False
+TB0720,500720,None,none,none,,,,none,,none,True,,False
+TB0721,500721,Edge-Loc,"edge, 4 o'clock",Edge-Loc,"[0.7344, 0.3125, 1.0, 0.9375]",temperature,Heater2Temp;Heater4Temp,spike,196.5,medium,False,,False
+TB0722,500722,Donut,middle ring,Donut,"[0.2188, 0.1562, 0.8594, 0.8438]",,,none,,none,False,,False
+TB0723,500723,Edge-Loc,"edge, 9 o'clock",Edge-Loc,"[0.0, 0.3438, 0.1406, 0.75]",temperature,Heater2Temp;Heater4Temp,spike,300.8,medium,False,,False
+TB0724,500724,Edge-Loc,"edge, 8 o'clock",Edge-Loc,"[0.0, 0.4844, 0.1406, 0.8281]",temperature,Heater2Temp;Heater4Temp,spike,184.9,hard,False,,False
+TB0725,500725,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,73.1,medium,False,,False
+TB0726,500726,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,147.4,small,False,,False
+TB0727,500727,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,98.8,hard,False,SourceRFLoadPower,False
+TB0728,500728,Scratch,"line, 7 o'clock",Scratch,"[0.1719, 0.5469, 0.5938, 0.875]",,,none,,none,False,,False
+TB0729,500729,Scratch,"line, 5 o'clock",Scratch,"[0.4531, 0.625, 0.7812, 0.7031]",,,none,,none,False,,False
+TB0730,500730,None,none,none,,,,none,,none,False,SourceRFLoadPower,False
+TB0731,500731,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,181.3,hard,False,,False
+TB0732,500732,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,133.4,small,False,,False
+TB0733,500733,None,none,none,,,,none,,none,False,Gas5Flow;SourceRFReflectedPower,False
+TB0734,500734,Center,center,Center,"[0.375, 0.4062, 0.5781, 0.6562]",gas_flow,Gas4Flow,step,379.4,large,False,,False
+TB0735,500735,None,none,none,,,,none,,none,False,,False
+TB0736,500736,None,none,none,,,,none,,none,False,,False
+TB0737,500737,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0738,500738,Edge-Loc,"edge, 8 o'clock",Edge-Loc,"[0.0, 0.3594, 0.25, 0.9219]",temperature,Heater2Temp;Heater4Temp,spike,368.5,large,False,,False
+TB0739,500739,None,none,none,,,,none,,none,True,,False
+TB0740,500740,Donut,middle ring,Donut,"[0.1562, 0.1562, 0.875, 0.875]",,,none,,none,False,,False
+TB0741,500741,Center,center,Center,"[0.3594, 0.3438, 0.7188, 0.6875]",gas_flow,Gas5Flow,drift,201.2,medium,False,,False
+TB0742,500742,None,none,none,,,,none,,none,False,Heater2Temp,False
+TB0743,500743,Center,center,Center,"[0.3438, 0.3438, 0.6719, 0.625]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,step,388.3,hard,False,,False
+TB0744,500744,Donut,middle ring,Donut,"[0.2031, 0.1562, 0.8281, 0.7812]",,,none,,none,False,,False
+TB0745,500745,Edge-Loc,"edge, 3 o'clock",Edge-Loc,"[0.8906, 0.3594, 1.0, 0.7812]",temperature,Heater2Temp;Heater4Temp,spike,231.0,hard,False,,False
+TB0746,500746,Donut,middle ring,Donut,"[0.2344, 0.1719, 0.7656, 0.8281]",,,none,,none,False,,False
+TB0747,500747,None,none,none,,,,none,,none,False,,False
+TB0748,500748,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,172.0,medium,False,,False
+TB0749,500749,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,223.1,small,False,PlatenRFTuningCapacitor,False
+TB0750,500750,Loc,"local, 11 o'clock",Loc,"[0.2812, 0.2656, 0.4688, 0.4375]",pressure,Pressure,spike,136.7,hard,False,,False
+TB0751,500751,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0752,500752,Scratch,"line, 9 o'clock",Scratch,"[0.0938, 0.4062, 0.5938, 0.6562]",,,none,,none,False,,False
+TB0753,500753,Donut,middle ring,Donut,"[0.1875, 0.1875, 0.7969, 0.7812]",,,none,,none,False,,False
+TB0754,500754,Center,center,Center,"[0.3281, 0.3281, 0.5938, 0.5781]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,drift,289.4,small,False,,False
+TB0755,500755,None,none,none,,,,none,,none,False,,False
+TB0756,500756,Donut,middle ring,Donut,"[0.1562, 0.1875, 0.8438, 0.8594]",,,none,,none,False,PlatenRFTuningCapacitor,False
+TB0757,500757,Donut,middle ring,Donut,"[0.25, 0.2188, 0.8125, 0.7969]",,,none,,none,False,,False
+TB0758,500758,Scratch,"line, 1 o'clock",Scratch,"[0.4844, 0.0312, 0.6406, 0.5312]",,,none,,none,False,,False
+TB0759,500759,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0760,500760,Loc,"local, 7 o'clock",Loc,"[0.1875, 0.5938, 0.4375, 0.8438]",pressure,Pressure,spike,185.1,small,False,,False
+TB0761,500761,Scratch,"line, 6 o'clock",Scratch,"[0.2188, 0.4844, 0.8125, 0.7344]",,,none,,none,False,,False
+TB0762,500762,Loc,"local, 1 o'clock",Loc,"[0.4844, 0.25, 0.6875, 0.4375]",pressure,Pressure,step,366.0,large,False,,False
+TB0763,500763,Scratch,"line, 7 o'clock",Scratch,"[0.2656, 0.5938, 0.5469, 0.9375]",,,none,,none,False,,False
+TB0764,500764,Loc,"local, 2 o'clock",Loc,"[0.5781, 0.2969, 0.8125, 0.5469]",pressure,Pressure,spike,429.7,medium,False,Gas5Flow;PlatenDcBias,False
+TB0765,500765,Loc,"local, 11 o'clock",Loc,"[0.2344, 0.2031, 0.5, 0.4688]",pressure,Pressure,step,178.6,large,False,Heater2Temp,False
+TB0766,500766,Scratch,"line, 5 o'clock",Scratch,"[0.3438, 0.6406, 0.7812, 0.75]",,,none,,none,False,,False
+TB0767,500767,Loc,"local, 6 o'clock",Loc,"[0.4375, 0.5938, 0.6406, 0.8125]",pressure,Pressure,step,341.4,hard,False,,False
+TB0768,500768,Scratch,"line, 2 o'clock",Scratch,"[0.3906, 0.2344, 0.7188, 0.6875]",,,none,,none,False,,False
+TB0769,500769,Scratch,"line, 4 o'clock",Scratch,"[0.4844, 0.6094, 0.8906, 0.75]",,,none,,none,False,Heater2Temp,False
+TB0770,500770,None,none,none,,,,none,,none,False,,False
+TB0771,500771,None,none,none,,,,none,,none,False,,False
+TB0772,500772,Scratch,"line, center",Scratch,"[0.5156, 0.2344, 0.6094, 0.6094]",,,none,,none,False,PlatenRFTuningCapacitor,False
+TB0773,500773,Loc,"local, 1 o'clock",Loc,"[0.5781, 0.1875, 0.75, 0.3594]",pressure,Pressure,spike,64.3,small,False,,False
+TB0774,500774,None,none,none,,,,none,,none,False,,False
+TB0775,500775,None,none,none,,,,none,,none,False,,False
+TB0776,500776,Scratch,"line, 1 o'clock",Scratch,"[0.3906, 0.2031, 0.9531, 0.3281]",,,none,,none,False,,False
+TB0777,500777,Loc,"local, 9 o'clock",Loc,"[0.1719, 0.4375, 0.4062, 0.6562]",pressure,Pressure,step,427.0,medium,False,SourceRFLoadPower,False
+TB0778,500778,Center,center,Center,"[0.3438, 0.3281, 0.6719, 0.6719]",gas_flow,Gas4Flow,step,163.9,small,False,,False
+TB0779,500779,None,none,none,,,,none,,none,False,,False
+TB0780,500780,Edge-Loc,"edge, 9 o'clock",Edge-Loc,"[0.0, 0.2656, 0.1406, 0.8281]",temperature,Heater2Temp;Heater4Temp,spike,147.3,large,False,,False
+TB0781,500781,Loc,"local, 7 o'clock",Loc,"[0.3594, 0.5625, 0.5156, 0.7344]",pressure,Pressure,spike,379.0,large,False,,False
+TB0782,500782,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0469, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,167.4,large,False,,False
+TB0783,500783,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,SourceRFLoadPower,False
+TB0784,500784,Edge-Loc,"edge, 5 o'clock",Edge-Loc,"[0.4375, 0.6875, 0.9531, 1.0]",temperature,Heater2Temp;Heater4Temp,spike,196.5,hard,False,,False
+TB0785,500785,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,260.7,hard,False,,False
+TB0786,500786,Center,center,Center,"[0.3281, 0.3438, 0.5781, 0.5781]",gas_flow,Gas4Flow,step,83.7,large,False,,False
+TB0787,500787,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0788,500788,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,214.0,large,False,,False
+TB0789,500789,Scratch,"line, 12 o'clock",Scratch,"[0.3906, 0.0312, 0.7031, 0.4844]",,,none,,none,False,,False
+TB0790,500790,Scratch,"line, 12 o'clock",Scratch,"[0.4531, 0.0469, 0.5312, 0.6406]",,,none,,none,False,,False
+TB0791,500791,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,105.3,small,False,,False
+TB0792,500792,Center,center,Center,"[0.2812, 0.3281, 0.7344, 0.7031]",gas_flow,Gas5Flow,drift,64.5,medium,False,,False
+TB0793,500793,Scratch,"line, 3 o'clock",Scratch,"[0.4688, 0.4062, 0.7344, 0.5938]",,,none,,none,False,,False
+TB0794,500794,Loc,"local, 2 o'clock",Loc,"[0.5469, 0.1875, 0.7969, 0.4219]",pressure,Pressure,spike,367.0,large,False,,False
+TB0795,500795,Center,center,Center,"[0.3438, 0.2969, 0.7188, 0.6719]",gas_flow,Gas5Flow,drift,296.3,small,False,,False
+TB0796,500796,Donut,middle ring,Donut,"[0.1875, 0.1562, 0.8438, 0.8125]",,,none,,none,False,,False
+TB0797,500797,Edge-Ring,full edge,Edge-Ring,"[0.0469, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,281.4,hard,False,,False
+TB0798,500798,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,False,,False
+TB0799,500799,Scratch,"line, 9 o'clock",Scratch,"[0.2969, 0.25, 0.5312, 0.7656]",,,none,,none,False,Gas4Flow,False

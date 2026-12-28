@@ -1,0 +1,51 @@
+wafer_id,seed,defect,location,failureType,location_coordinates,parameter,signals,fault_type,start_s,size,harmless_blip,dead_channels,cause_hidden
+W0000,100000,Center,center,Center,"[0.3125, 0.3906, 0.5938, 0.6406]",gas_flow,Gas4Flow,step,92.1,hard,FALSE,,FALSE
+W0001,100001,Center,center,Center,"[0.25, 0.2812, 0.6875, 0.7031]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,drift,94.2,hard,FALSE,,FALSE
+W0002,100002,Center,center,Center,"[0.3906, 0.3281, 0.6875, 0.6406]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,drift,254.2,small,FALSE,,FALSE
+W0003,100003,Center,center,Center,"[0.3125, 0.2812, 0.6875, 0.7031]",gas_flow,Gas5Flow,step,369.1,small,FALSE,,FALSE
+W0004,100004,Center,center,Center,"[0.2812, 0.2969, 0.7656, 0.75]",gas_flow,Gas4Flow,drift,162.2,medium,FALSE,,FALSE
+W0005,100005,Center,center,Center,"[0.3438, 0.2969, 0.6875, 0.6875]",gas_flow,Gas4Flow,step,422,medium,FALSE,,FALSE
+W0006,100006,Center,center,Center,"[0.3594, 0.3438, 0.7031, 0.6719]",gas_flow,Gas5Flow,step,238.5,large,FALSE,,FALSE
+W0007,100007,Center,center,Center,"[0.3281, 0.3438, 0.6406, 0.6094]",rf_power,SourceRFLoadPower;SourceRFReflectedPower,drift,125.4,large,FALSE,,FALSE
+W0008,100008,Edge-Loc,"edge, 6 o'clock",Edge-Loc,"[0.2031, 0.8438, 0.8594, 1.0]",temperature,Heater2Temp;Heater4Temp,spike,223.4,hard,FALSE,,FALSE
+W0009,100009,Edge-Loc,"edge, 12 o'clock",Edge-Loc,"[0.4062, 0.0, 0.8281, 0.1406]",temperature,Heater2Temp;Heater4Temp,spike,174.3,hard,FALSE,,FALSE
+W0010,100010,Edge-Loc,"edge, 12 o'clock",Edge-Loc,"[0.3125, 0.0, 0.7969, 0.1406]",temperature,Heater2Temp;Heater4Temp,spike,460.2,small,FALSE,Gas5Flow,FALSE
+W0011,100011,Edge-Loc,"edge, 2 o'clock",Edge-Loc,"[0.7969, 0.1094, 0.9844, 0.4062]",temperature,Heater2Temp;Heater4Temp,spike,252,small,FALSE,,FALSE
+W0012,100012,Edge-Loc,"edge, 11 o'clock",Edge-Loc,"[0.1562, 0.0, 0.5938, 0.1562]",temperature,Heater2Temp;Heater4Temp,spike,340.4,medium,FALSE,Pressure,FALSE
+W0013,100013,Edge-Loc,"edge, 10 o'clock",Edge-Loc,"[0.0, 0.125, 0.1719, 0.5156]",temperature,Heater2Temp;Heater4Temp,spike,140.4,medium,FALSE,,FALSE
+W0014,100014,Edge-Loc,"edge, 2 o'clock",Edge-Loc,"[0.6875, 0.0469, 1.0, 0.6562]",temperature,Heater2Temp;Heater4Temp,spike,417.3,large,FALSE,,FALSE
+W0015,100015,Edge-Loc,"edge, 4 o'clock",Edge-Loc,"[0.6875, 0.6094, 0.9844, 0.9531]",temperature,Heater2Temp;Heater4Temp,spike,282.8,large,FALSE,,FALSE
+W0016,100016,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,127.1,hard,FALSE,PlatenRFTuningCapacitor,FALSE
+W0017,100017,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,177.9,hard,FALSE,Gas5Flow,FALSE
+W0018,100018,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,198.5,small,FALSE,,FALSE
+W0019,100019,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,99,small,FALSE,,FALSE
+W0020,100020,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,93.2,medium,FALSE,,FALSE
+W0021,100021,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,141.8,medium,FALSE,,FALSE
+W0022,100022,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,156,large,FALSE,,FALSE
+W0023,100023,Edge-Ring,full edge,Edge-Ring,"[0.0, 0.0, 1.0, 1.0]",temperature,Heater2Temp;Heater4Temp,drift,278.8,large,FALSE,Gas4Flow,FALSE
+W0024,100024,Loc,"local, 1 o'clock",Loc,"[0.5312, 0.2812, 0.6562, 0.4062]",pressure,Pressure,spike,203.7,hard,FALSE,,FALSE
+W0025,100025,Loc,"local, 10 o'clock",Loc,"[0.1406, 0.25, 0.3906, 0.5]",pressure,Pressure,spike,325.3,hard,FALSE,,FALSE
+W0026,100026,Loc,"local, 11 o'clock",Loc,"[0.2188, 0.1562, 0.4375, 0.375]",pressure,Pressure,spike,266.1,small,FALSE,,FALSE
+W0027,100027,Loc,"local, 1 o'clock",Loc,"[0.4531, 0.2031, 0.7031, 0.4844]",pressure,Pressure,step,81.1,small,FALSE,,FALSE
+W0028,100028,Loc,"local, 11 o'clock",Loc,"[0.3281, 0.2969, 0.4688, 0.4375]",pressure,Pressure,spike,258.1,medium,FALSE,,FALSE
+W0029,100029,Loc,"local, 9 o'clock",Loc,"[0.1719, 0.4531, 0.4062, 0.6875]",pressure,Pressure,step,200.7,medium,FALSE,Gas4Flow,FALSE
+W0030,100030,Loc,"local, 3 o'clock",Loc,"[0.7031, 0.5, 0.8438, 0.6406]",pressure,Pressure,step,170.4,large,FALSE,Pressure,TRUE
+W0031,100031,Loc,"local, 12 o'clock",Loc,"[0.3281, 0.1406, 0.5156, 0.3125]",pressure,Pressure,spike,224.9,large,FALSE,SourceRFLoadPower,FALSE
+W0032,100032,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,110.8,hard,FALSE,PlatenRFTuningCapacitor,FALSE
+W0033,100033,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,263.3,hard,FALSE,,FALSE
+W0034,100034,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,63.2,small,FALSE,,FALSE
+W0035,100035,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,114.4,small,FALSE,,FALSE
+W0036,100036,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,98.5,medium,FALSE,,FALSE
+W0037,100037,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas5Flow;Pressure,spike,89.3,medium,FALSE,,FALSE
+W0038,100038,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,277,large,FALSE,,FALSE
+W0039,100039,Random,scattered,Random,"[0.0, 0.0, 1.0, 1.0]",pressure;gas_flow,Gas4Flow;Pressure,spike,115.4,large,FALSE,,FALSE
+W0040,100040,Donut,middle ring,Donut,"[0.2031, 0.2188, 0.7812, 0.8125]",,,none,,none,FALSE,,FALSE
+W0041,100041,Donut,middle ring,Donut,"[0.2188, 0.1562, 0.8594, 0.8281]",,,none,,none,FALSE,,FALSE
+W0042,100042,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,FALSE,,FALSE
+W0043,100043,Near-full,whole wafer,Near-full,"[0.0, 0.0, 1.0, 1.0]",,,none,,none,FALSE,Heater4Temp,FALSE
+W0044,100044,Scratch,"line, 4 o'clock",Scratch,"[0.625, 0.4375, 0.8906, 0.8281]",,,none,,none,FALSE,,FALSE
+W0045,100045,Scratch,"line, 1 o'clock",Scratch,"[0.4062, 0.125, 0.7812, 0.4844]",,,none,,none,FALSE,,FALSE
+W0046,100046,None,none,none,,,,none,,none,FALSE,,FALSE
+W0047,100047,None,none,none,,,,none,,none,FALSE,Gas4Flow,FALSE
+W0048,100048,None,none,none,,,,none,,none,FALSE,,FALSE
+W0049,100049,None,none,none,,,,none,,none,FALSE,,FALSE
