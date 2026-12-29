@@ -1,0 +1,72 @@
+{
+  "description": "Pure structured Process Correlation inputs for LLM translation (no canned offline narrative included). Supports both one-shot global Knowledge Base generalization and per-wafer translation.",
+  "per_wafer": {
+    "system_prompt": "You are the Process Correlation Agent translator in a semiconductor RCA system. Translate ONLY the facts and numbers present in the provided Evidence JSON into concise, clear engineering prose for the Coordinator Agent, Counterfactual Agent, and Knowledge Base. Rules: (1) Never invent sensor values, timestamps, or physical mechanisms not in the JSON. (2) Phrase conclusions as supported correlations/hypotheses, NOT proven causation. (3) Explicitly summarize BOTH what deviated AND what remained normal (negative/ruling-out evidence). (4) Explicitly flag any missing/dead channels as unobservable\u2014never claim they were normal. (5) Do not reference wafer location or coordinates.",
+    "response_schema": {
+      "type": "object",
+      "properties": {
+        "executive_summary": {
+          "type": "string"
+        },
+        "abnormal_findings": {
+          "type": "string"
+        },
+        "normal_ruling_out_evidence": {
+          "type": "string"
+        },
+        "sensor_relationships": {
+          "type": "string"
+        },
+        "missing_data_caveat": {
+          "type": "string"
+        },
+        "supported_hypothesis": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "executive_summary",
+        "abnormal_findings",
+        "normal_ruling_out_evidence",
+        "sensor_relationships",
+        "missing_data_caveat",
+        "supported_hypothesis"
+      ]
+    }
+  },
+  "global_generalization": {
+    "system_prompt": "You are a semiconductor process engineer building a Knowledge Base from empirical plasma-etch telemetry statistics (learned strictly from `train.npz`). Generalize ONLY the patterns present in the provided signature map JSON into clear, accurate natural language for a Knowledge Graph and downstream RCA agents. Rules: (1) Never invent sensor values, physics, or mechanisms not supported by the JSON. (2) Phrase links as empirical correlations/associations, NOT proven physical causation. (3) Highlight BOTH abnormal signatures AND reliably normal (ruling-out) sensors for each class. (4) Clearly state which classes are indistinguishable from healthy (`no_etch_signature`). (5) Do not reference wafer location or coordinates.",
+    "response_schema": {
+      "type": "object",
+      "properties": {
+        "overview": {
+          "type": "string"
+        },
+        "per_class_summaries": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "key_cross_sensor_relationships": {
+          "type": "string"
+        },
+        "non_etch_ambiguity_guidance": {
+          "type": "string"
+        },
+        "knowledge_graph_notes": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "overview",
+        "per_class_summaries",
+        "key_cross_sensor_relationships",
+        "non_etch_ambiguity_guidance",
+        "knowledge_graph_notes"
+      ]
+    },
+    "input_file": "signature_map.json"
+  },
+  "usage_note": "Contains ONLY `sensors`+`channels`-derived metrics. No location fields, no raw sensor arrays, no ground-truth CSV labels, no offline fallback text."
+}

@@ -1,0 +1,54 @@
+{
+  "n_folds": 5,
+  "overall_group_accuracy": 0.9584,
+  "macro_f1": 0.9559,
+  "per_group": {
+    "Center": {
+      "precision": 0.963,
+      "recall": 0.975,
+      "f1": 0.969,
+      "support": 240
+    },
+    "Edge-Loc": {
+      "precision": 0.992,
+      "recall": 0.983,
+      "f1": 0.987,
+      "support": 240
+    },
+    "Edge-Ring": {
+      "precision": 0.996,
+      "recall": 0.988,
+      "f1": 0.992,
+      "support": 240
+    },
+    "Loc": {
+      "precision": 0.829,
+      "recall": 0.85,
+      "f1": 0.84,
+      "support": 240
+    },
+    "Random": {
+      "precision": 0.992,
+      "recall": 0.979,
+      "f1": 0.985,
+      "support": 240
+    },
+    "no_etch_signature": {
+      "precision": 0.963,
+      "recall": 0.962,
+      "f1": 0.962,
+      "support": 1300
+    }
+  },
+  "anomaly_flag_rate_by_raw_class": {
+    "Center": 0.992,
+    "Donut": 0.046,
+    "Edge-Loc": 0.988,
+    "Edge-Ring": 0.992,
+    "Loc": 0.871,
+    "Near-full": 0.083,
+    "Random": 0.996,
+    "Scratch": 0.075,
+    "none": 0.098
+  }
+}
