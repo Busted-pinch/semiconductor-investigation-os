@@ -1,0 +1,287 @@
+{
+  "split": "test_realistic",
+  "n_total": 1500,
+  "infer_seconds": 10.32,
+  "ms_per_wafer": 6.88,
+  "overall_all": {
+    "accuracy": 0.8953,
+    "macro_f1": 0.6748,
+    "per_group": {
+      "Center": {
+        "precision": 0.464,
+        "recall": 1.0,
+        "f1": 0.634,
+        "support": 13
+      },
+      "Edge-Loc": {
+        "precision": 0.14,
+        "recall": 0.923,
+        "f1": 0.242,
+        "support": 13
+      },
+      "Edge-Ring": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 13
+      },
+      "Loc": {
+        "precision": 0.133,
+        "recall": 0.833,
+        "f1": 0.23,
+        "support": 12
+      },
+      "Random": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 12
+      },
+      "no_etch_signature": {
+        "precision": 0.998,
+        "recall": 0.893,
+        "f1": 0.942,
+        "support": 1437
+      }
+    }
+  },
+  "overall_observable_only": {
+    "n": 1497,
+    "accuracy": 0.8965,
+    "macro_f1": 0.6727,
+    "per_group": {
+      "Center": {
+        "precision": 0.444,
+        "recall": 1.0,
+        "f1": 0.615,
+        "support": 12
+      },
+      "Edge-Loc": {
+        "precision": 0.14,
+        "recall": 0.923,
+        "f1": 0.242,
+        "support": 13
+      },
+      "Edge-Ring": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 13
+      },
+      "Loc": {
+        "precision": 0.133,
+        "recall": 1.0,
+        "f1": 0.235,
+        "support": 10
+      },
+      "Random": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 12
+      },
+      "no_etch_signature": {
+        "precision": 0.999,
+        "recall": 0.893,
+        "f1": 0.943,
+        "support": 1437
+      }
+    }
+  },
+  "cause_hidden": {
+    "n": 3,
+    "accuracy": 0.3333
+  },
+  "by_defect_and_size": {
+    "Center": {
+      "hard": {
+        "n": 4,
+        "model_detect": 1.0,
+        "raw_flag": 1.0,
+        "exact_class": 1.0
+      },
+      "small": {
+        "n": 2,
+        "model_detect": 1.0,
+        "raw_flag": 1.0,
+        "exact_class": 1.0
+      },
+      "medium": {
+        "n": 3,
+        "model_detect": 1.0,
+        "raw_flag": 1.0,
+        "exact_class": 1.0
+      },
+      "large": {
+        "n": 3,
+        "model_detect": 1.0,
+        "raw_flag": 1.0,
+        "exact_class": 1.0
+      }
+    },
+    "Edge-Loc": {
+      "hard": {
+        "n": 4,
+        "model_detect": 0.75,
+        "raw_flag": 0.75,
+        "exact_class": 0.75
+      },
+      "small": {
+        "n": 3,
+        "model_detect": 1.0,
+        "raw_flag": 1.0,
+        "exact_class": 1.0
+      },
+      "medium": {
+        "n": 3,
+        "model_detect": 1.0,
+        "raw_flag": 1.0,
+        "exact_class": 1.0
+      },
+      "large": {
+        "n": 3,
+        "model_detect": 1.0,
+        "raw_flag": 1.0,
+        "exact_class": 1.0
+      }
+    },
+    "Edge-Ring": {
+      "hard": {
+        "n": 4,
+        "model_detect": 1.0,
+        "raw_flag": 1.0,
+        "exact_class": 1.0
+      },
+      "small": {
+        "n": 3,
+        "model_detect": 1.0,
+        "raw_flag": 1.0,
+        "exact_class": 1.0
+      },
+      "medium": {
+        "n": 3,
+        "model_detect": 1.0,
+        "raw_flag": 1.0,
+        "exact_class": 1.0
+      },
+      "large": {
+        "n": 3,
+        "model_detect": 1.0,
+        "raw_flag": 1.0,
+        "exact_class": 1.0
+      }
+    },
+    "Loc": {
+      "hard": {
+        "n": 2,
+        "model_detect": 1.0,
+        "raw_flag": 1.0,
+        "exact_class": 1.0
+      },
+      "small": {
+        "n": 2,
+        "model_detect": 1.0,
+        "raw_flag": 1.0,
+        "exact_class": 1.0
+      },
+      "medium": {
+        "n": 3,
+        "model_detect": 1.0,
+        "raw_flag": 1.0,
+        "exact_class": 1.0
+      },
+      "large": {
+        "n": 3,
+        "model_detect": 1.0,
+        "raw_flag": 1.0,
+        "exact_class": 1.0
+      }
+    },
+    "Random": {
+      "hard": {
+        "n": 3,
+        "model_detect": 1.0,
+        "raw_flag": 1.0,
+        "exact_class": 1.0
+      },
+      "small": {
+        "n": 3,
+        "model_detect": 1.0,
+        "raw_flag": 1.0,
+        "exact_class": 1.0
+      },
+      "medium": {
+        "n": 3,
+        "model_detect": 1.0,
+        "raw_flag": 1.0,
+        "exact_class": 1.0
+      },
+      "large": {
+        "n": 3,
+        "model_detect": 1.0,
+        "raw_flag": 1.0,
+        "exact_class": 1.0
+      }
+    }
+  },
+  "false_alarms": {
+    "plain_healthy": {
+      "n": 1111,
+      "model_fp": 0.0999,
+      "raw_fp": 0.2043
+    },
+    "harmless_blip": {
+      "n": 290,
+      "model_fp": 0.1414,
+      "raw_fp": 0.2724
+    }
+  },
+  "non_etch_honesty": {
+    "Donut": {
+      "n": 12,
+      "pred_no_etch_rate": 1.0,
+      "raw_flag_rate": 0.083
+    },
+    "Near-full": {
+      "n": 12,
+      "pred_no_etch_rate": 0.917,
+      "raw_flag_rate": 0.25
+    },
+    "Scratch": {
+      "n": 12,
+      "pred_no_etch_rate": 0.917,
+      "raw_flag_rate": 0.167
+    }
+  },
+  "channel_localization": {
+    "n_observable_etch": 60,
+    "at_least_one_true_channel": 0.9833,
+    "mean_true_channel_recall": 0.8667,
+    "exact_channel_set_match": 0.65
+  },
+  "confusion_matrix": {
+    "Center": {
+      "Center": 13
+    },
+    "Edge-Loc": {
+      "Edge-Loc": 12,
+      "no_etch_signature": 1
+    },
+    "Edge-Ring": {
+      "Edge-Ring": 13
+    },
+    "Loc": {
+      "Loc": 10,
+      "no_etch_signature": 2
+    },
+    "Random": {
+      "Random": 12
+    },
+    "no_etch_signature": {
+      "no_etch_signature": 1283,
+      "Loc": 65,
+      "Edge-Loc": 74,
+      "Center": 15
+    }
+  }
+}

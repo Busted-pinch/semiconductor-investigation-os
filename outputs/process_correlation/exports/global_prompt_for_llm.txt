@@ -1,0 +1,842 @@
+SYSTEM INSTRUCTIONS:
+You are a semiconductor process engineer building a Knowledge Base from empirical plasma-etch telemetry statistics (learned strictly from `train.npz`). Generalize ONLY the patterns present in the provided signature map JSON into clear, accurate natural language for a Knowledge Graph and downstream RCA agents. Rules: (1) Never invent sensor values, physics, or mechanisms not supported by the JSON. (2) Phrase links as empirical correlations/associations, NOT proven physical causation. (3) Highlight BOTH abnormal signatures AND reliably normal (ruling-out) sensors for each class. (4) Clearly state which classes are indistinguishable from healthy (`no_etch_signature`). (5) Do not reference wafer location or coordinates.
+
+REQUIRED JSON RESPONSE SCHEMA:
+{
+  "type": "object",
+  "properties": {
+    "overview": {
+      "type": "string"
+    },
+    "per_class_summaries": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "key_cross_sensor_relationships": {
+      "type": "string"
+    },
+    "non_etch_ambiguity_guidance": {
+      "type": "string"
+    },
+    "knowledge_graph_notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "overview",
+    "per_class_summaries",
+    "key_cross_sensor_relationships",
+    "non_etch_ambiguity_guidance",
+    "knowledge_graph_notes"
+  ]
+}
+
+INPUT (TRAIN-ONLY EMPIRICAL SIGNATURE MAP):
+{
+  "source": "train.npz ONLY (no location, no controls, no CSV answer columns)",
+  "separability_threshold_cohen_d": 0.5,
+  "indistinguishable_from_none": [
+    "Donut",
+    "Near-full",
+    "Scratch",
+    "none"
+  ],
+  "separable_etch_classes": [
+    "Center",
+    "Edge-Loc",
+    "Edge-Ring",
+    "Loc",
+    "Random"
+  ],
+  "ambiguity_note": "Classes in `indistinguishable_from_none` have etch sensor distributions statistically indistinguishable from healthy wafers; they are grouped under `no_etch_signature` for sensor-only attribution so the Coordinator/Vision agent resolves them without noisy guessing.",
+  "classes": {
+    "Center": {
+      "train_count": 240,
+      "telemetry_separable_from_none": true,
+      "max_effect_size_vs_none": 3.084,
+      "top_discriminative_features": [
+        {
+          "feature": "global_abnormal_count",
+          "cohen_d": 3.084
+        },
+        {
+          "feature": "ch_SourceRFLoadPower_p95_abs_z",
+          "cohen_d": 0.831
+        },
+        {
+          "feature": "ch_SourceRFLoadPower_max_abs_z",
+          "cohen_d": 0.827
+        },
+        {
+          "feature": "ch_SourceRFLoadPower_abs_drift_z",
+          "cohen_d": 0.81
+        },
+        {
+          "feature": "ch_SourceRFLoadPower_step_z",
+          "cohen_d": 0.809
+        }
+      ],
+      "any_abnormal_sensor_rate": 0.988,
+      "enriched_abnormal_channels": [
+        {
+          "channel": "SourceRFLoadPower",
+          "anomaly_rate": 0.504,
+          "none_baseline_rate": 0.009,
+          "rate_lift_vs_none": 0.495,
+          "median_max_z": 29.1,
+          "dominant_patterns": {
+            "drift": 0.76,
+            "step": 0.14
+          },
+          "median_start_s": 219.0,
+          "median_duration_s": 345.0
+        },
+        {
+          "channel": "Gas4Flow",
+          "anomaly_rate": 0.265,
+          "none_baseline_rate": 0.014,
+          "rate_lift_vs_none": 0.251,
+          "median_max_z": 10.2,
+          "dominant_patterns": {
+            "drift": 0.77,
+            "step": 0.21
+          },
+          "median_start_s": 267.0,
+          "median_duration_s": 330.0
+        },
+        {
+          "channel": "Gas5Flow",
+          "anomaly_rate": 0.246,
+          "none_baseline_rate": 0.011,
+          "rate_lift_vs_none": 0.235,
+          "median_max_z": 24.45,
+          "dominant_patterns": {
+            "drift": 0.72,
+            "step": 0.28
+          },
+          "median_start_s": 231.0,
+          "median_duration_s": 369.0
+        }
+      ],
+      "reliably_normal_channels": [
+        {
+          "channel": "Heater4Temp",
+          "normal_rate": 1.0
+        },
+        {
+          "channel": "Pressure",
+          "normal_rate": 0.996
+        },
+        {
+          "channel": "PlatenRFTuningCapacitor",
+          "normal_rate": 0.996
+        },
+        {
+          "channel": "Heater2Temp",
+          "normal_rate": 0.983
+        },
+        {
+          "channel": "PlatenDcBias",
+          "normal_rate": 0.983
+        },
+        {
+          "channel": "PlatenRFReflectedPower",
+          "normal_rate": 0.983
+        },
+        {
+          "channel": "SourceRFReflectedPower",
+          "normal_rate": 0.91
+        }
+      ],
+      "top_sensor_relationships": [
+        {
+          "relationship": "SourceRFLoadPower <-> Heater2Temp [emergent_coupling]",
+          "count": 25,
+          "share": 0.104
+        }
+      ]
+    },
+    "Donut": {
+      "train_count": 240,
+      "telemetry_separable_from_none": false,
+      "max_effect_size_vs_none": 0.33,
+      "top_discriminative_features": [
+        {
+          "feature": "ch_Gas5Flow_max_abs_z",
+          "cohen_d": 0.33
+        },
+        {
+          "feature": "ch_Gas5Flow_max_spike_z",
+          "cohen_d": 0.33
+        },
+        {
+          "feature": "ch_Gas5Flow_spike_count",
+          "cohen_d": 0.33
+        },
+        {
+          "feature": "ch_Gas5Flow_bump_z",
+          "cohen_d": 0.311
+        },
+        {
+          "feature": "ch_SourceRFLoadPower_max_abs_z",
+          "cohen_d": 0.302
+        }
+      ],
+      "any_abnormal_sensor_rate": 0.05,
+      "enriched_abnormal_channels": [],
+      "reliably_normal_channels": [
+        {
+          "channel": "Gas5Flow",
+          "normal_rate": 1.0
+        },
+        {
+          "channel": "Pressure",
+          "normal_rate": 1.0
+        },
+        {
+          "channel": "Heater4Temp",
+          "normal_rate": 1.0
+        },
+        {
+          "channel": "PlatenDcBias",
+          "normal_rate": 1.0
+        },
+        {
+          "channel": "SourceRFLoadPower",
+          "normal_rate": 0.996
+        },
+        {
+          "channel": "Gas4Flow",
+          "normal_rate": 0.996
+        },
+        {
+          "channel": "PlatenRFTuningCapacitor",
+          "normal_rate": 0.996
+        },
+        {
+          "channel": "SourceRFReflectedPower",
+          "normal_rate": 0.992
+        },
+        {
+          "channel": "PlatenRFReflectedPower",
+          "normal_rate": 0.987
+        },
+        {
+          "channel": "Heater2Temp",
+          "normal_rate": 0.979
+        }
+      ],
+      "top_sensor_relationships": []
+    },
+    "Edge-Loc": {
+      "train_count": 240,
+      "telemetry_separable_from_none": true,
+      "max_effect_size_vs_none": 3.886,
+      "top_discriminative_features": [
+        {
+          "feature": "global_abnormal_count",
+          "cohen_d": 3.886
+        },
+        {
+          "feature": "ch_Heater2Temp_spike_count",
+          "cohen_d": 1.969
+        },
+        {
+          "feature": "ch_Heater4Temp_max_abs_z",
+          "cohen_d": 1.787
+        },
+        {
+          "feature": "ch_Heater4Temp_bump_z",
+          "cohen_d": 1.761
+        },
+        {
+          "feature": "ch_Heater4Temp_spike_count",
+          "cohen_d": 1.647
+        }
+      ],
+      "any_abnormal_sensor_rate": 0.979,
+      "enriched_abnormal_channels": [
+        {
+          "channel": "Heater4Temp",
+          "anomaly_rate": 0.979,
+          "none_baseline_rate": 0.0,
+          "rate_lift_vs_none": 0.979,
+          "median_max_z": 51.65,
+          "dominant_patterns": {
+            "bump": 1.0,
+            "spike": 0.0
+          },
+          "median_start_s": 288.0,
+          "median_duration_s": 48.0
+        },
+        {
+          "channel": "Heater2Temp",
+          "anomaly_rate": 0.761,
+          "none_baseline_rate": 0.014,
+          "rate_lift_vs_none": 0.747,
+          "median_max_z": 27.88,
+          "dominant_patterns": {
+            "bump": 0.99,
+            "drift": 0.01
+          },
+          "median_start_s": 270.0,
+          "median_duration_s": 48.0
+        }
+      ],
+      "reliably_normal_channels": [
+        {
+          "channel": "SourceRFLoadPower",
+          "normal_rate": 1.0
+        },
+        {
+          "channel": "Gas5Flow",
+          "normal_rate": 1.0
+        },
+        {
+          "channel": "PlatenRFTuningCapacitor",
+          "normal_rate": 0.996
+        },
+        {
+          "channel": "Gas4Flow",
+          "normal_rate": 0.992
+        },
+        {
+          "channel": "PlatenRFReflectedPower",
+          "normal_rate": 0.992
+        },
+        {
+          "channel": "SourceRFReflectedPower",
+          "normal_rate": 0.987
+        },
+        {
+          "channel": "Pressure",
+          "normal_rate": 0.983
+        },
+        {
+          "channel": "PlatenDcBias",
+          "normal_rate": 0.983
+        }
+      ],
+      "top_sensor_relationships": [
+        {
+          "relationship": "Heater2Temp <-> Heater4Temp [abnormal_co_movement]",
+          "count": 173,
+          "share": 0.721
+        }
+      ]
+    },
+    "Edge-Ring": {
+      "train_count": 240,
+      "telemetry_separable_from_none": true,
+      "max_effect_size_vs_none": 4.166,
+      "top_discriminative_features": [
+        {
+          "feature": "global_abnormal_count",
+          "cohen_d": 4.166
+        },
+        {
+          "feature": "ch_Heater4Temp_spike_count",
+          "cohen_d": 1.955
+        },
+        {
+          "feature": "ch_Heater4Temp_abs_drift_z",
+          "cohen_d": 1.907
+        },
+        {
+          "feature": "ch_Heater4Temp_step_z",
+          "cohen_d": 1.887
+        },
+        {
+          "feature": "ch_Heater4Temp_p95_abs_z",
+          "cohen_d": 1.856
+        }
+      ],
+      "any_abnormal_sensor_rate": 0.992,
+      "enriched_abnormal_channels": [
+        {
+          "channel": "Heater4Temp",
+          "anomaly_rate": 1.0,
+          "none_baseline_rate": 0.0,
+          "rate_lift_vs_none": 1.0,
+          "median_max_z": 55.27,
+          "dominant_patterns": {
+            "drift": 0.93,
+            "step": 0.06
+          },
+          "median_start_s": 270.0,
+          "median_duration_s": 330.0
+        },
+        {
+          "channel": "Heater2Temp",
+          "anomaly_rate": 0.779,
+          "none_baseline_rate": 0.014,
+          "rate_lift_vs_none": 0.765,
+          "median_max_z": 57.4,
+          "dominant_patterns": {
+            "drift": 0.97,
+            "bump": 0.02
+          },
+          "median_start_s": 294.0,
+          "median_duration_s": 306.0
+        }
+      ],
+      "reliably_normal_channels": [
+        {
+          "channel": "SourceRFLoadPower",
+          "normal_rate": 1.0
+        },
+        {
+          "channel": "Gas5Flow",
+          "normal_rate": 1.0
+        },
+        {
+          "channel": "SourceRFReflectedPower",
+          "normal_rate": 0.992
+        },
+        {
+          "channel": "PlatenDcBias",
+          "normal_rate": 0.992
+        },
+        {
+          "channel": "PlatenRFTuningCapacitor",
+          "normal_rate": 0.992
+        },
+        {
+          "channel": "Gas4Flow",
+          "normal_rate": 0.991
+        },
+        {
+          "channel": "Pressure",
+          "normal_rate": 0.991
+        },
+        {
+          "channel": "PlatenRFReflectedPower",
+          "normal_rate": 0.991
+        }
+      ],
+      "top_sensor_relationships": [
+        {
+          "relationship": "Heater2Temp <-> Heater4Temp [abnormal_co_movement]",
+          "count": 179,
+          "share": 0.746
+        },
+        {
+          "relationship": "Heater2Temp <-> Heater4Temp [emergent_coupling]",
+          "count": 39,
+          "share": 0.163
+        }
+      ]
+    },
+    "Loc": {
+      "train_count": 240,
+      "telemetry_separable_from_none": true,
+      "max_effect_size_vs_none": 2.254,
+      "top_discriminative_features": [
+        {
+          "feature": "global_abnormal_count",
+          "cohen_d": 2.254
+        },
+        {
+          "feature": "ch_Pressure_max_abs_z",
+          "cohen_d": 1.455
+        },
+        {
+          "feature": "ch_Pressure_max_spike_z",
+          "cohen_d": 1.382
+        },
+        {
+          "feature": "ch_Pressure_bump_z",
+          "cohen_d": 1.33
+        },
+        {
+          "feature": "ch_Pressure_spike_count",
+          "cohen_d": 1.123
+        }
+      ],
+      "any_abnormal_sensor_rate": 0.867,
+      "enriched_abnormal_channels": [
+        {
+          "channel": "Pressure",
+          "anomaly_rate": 0.873,
+          "none_baseline_rate": 0.011,
+          "rate_lift_vs_none": 0.862,
+          "median_max_z": 28.3,
+          "dominant_patterns": {
+            "multi_spike": 0.4,
+            "spike": 0.32
+          },
+          "median_start_s": 246.0,
+          "median_duration_s": 138.0
+        }
+      ],
+      "reliably_normal_channels": [
+        {
+          "channel": "Gas5Flow",
+          "normal_rate": 1.0
+        },
+        {
+          "channel": "Heater4Temp",
+          "normal_rate": 1.0
+        },
+        {
+          "channel": "PlatenRFTuningCapacitor",
+          "normal_rate": 1.0
+        },
+        {
+          "channel": "PlatenDcBias",
+          "normal_rate": 0.992
+        },
+        {
+          "channel": "SourceRFLoadPower",
+          "normal_rate": 0.987
+        },
+        {
+          "channel": "Gas4Flow",
+          "normal_rate": 0.987
+        },
+        {
+          "channel": "PlatenRFReflectedPower",
+          "normal_rate": 0.987
+        },
+        {
+          "channel": "Heater2Temp",
+          "normal_rate": 0.983
+        },
+        {
+          "channel": "SourceRFReflectedPower",
+          "normal_rate": 0.983
+        }
+      ],
+      "top_sensor_relationships": []
+    },
+    "Near-full": {
+      "train_count": 240,
+      "telemetry_separable_from_none": false,
+      "max_effect_size_vs_none": 0.33,
+      "top_discriminative_features": [
+        {
+          "feature": "ch_Gas5Flow_max_abs_z",
+          "cohen_d": 0.33
+        },
+        {
+          "feature": "ch_Gas5Flow_max_spike_z",
+          "cohen_d": 0.33
+        },
+        {
+          "feature": "ch_Gas5Flow_spike_count",
+          "cohen_d": 0.33
+        },
+        {
+          "feature": "ch_Gas5Flow_bump_z",
+          "cohen_d": 0.311
+        },
+        {
+          "feature": "ch_Gas5Flow_abs_drift_z",
+          "cohen_d": 0.279
+        }
+      ],
+      "any_abnormal_sensor_rate": 0.067,
+      "enriched_abnormal_channels": [],
+      "reliably_normal_channels": [
+        {
+          "channel": "Gas5Flow",
+          "normal_rate": 1.0
+        },
+        {
+          "channel": "Gas4Flow",
+          "normal_rate": 1.0
+        },
+        {
+          "channel": "Pressure",
+          "normal_rate": 1.0
+        },
+        {
+          "channel": "Heater4Temp",
+          "normal_rate": 1.0
+        },
+        {
+          "channel": "SourceRFLoadPower",
+          "normal_rate": 0.996
+        },
+        {
+          "channel": "PlatenRFTuningCapacitor",
+          "normal_rate": 0.996
+        },
+        {
+          "channel": "SourceRFReflectedPower",
+          "normal_rate": 0.992
+        },
+        {
+          "channel": "PlatenRFReflectedPower",
+          "normal_rate": 0.992
+        },
+        {
+          "channel": "PlatenDcBias",
+          "normal_rate": 0.983
+        },
+        {
+          "channel": "Heater2Temp",
+          "normal_rate": 0.97
+        }
+      ],
+      "top_sensor_relationships": []
+    },
+    "Random": {
+      "train_count": 240,
+      "telemetry_separable_from_none": true,
+      "max_effect_size_vs_none": 4.192,
+      "top_discriminative_features": [
+        {
+          "feature": "global_abnormal_count",
+          "cohen_d": 4.192
+        },
+        {
+          "feature": "ch_Pressure_spike_count",
+          "cohen_d": 2.032
+        },
+        {
+          "feature": "ch_Pressure_max_abs_z",
+          "cohen_d": 1.499
+        },
+        {
+          "feature": "ch_Pressure_bump_z",
+          "cohen_d": 1.482
+        },
+        {
+          "feature": "ch_Pressure_max_spike_z",
+          "cohen_d": 1.48
+        }
+      ],
+      "any_abnormal_sensor_rate": 0.996,
+      "enriched_abnormal_channels": [
+        {
+          "channel": "Pressure",
+          "anomaly_rate": 0.775,
+          "none_baseline_rate": 0.011,
+          "rate_lift_vs_none": 0.765,
+          "median_max_z": 29.54,
+          "dominant_patterns": {
+            "multi_spike": 0.95,
+            "step": 0.03
+          },
+          "median_start_s": 132.0,
+          "median_duration_s": 60.0
+        },
+        {
+          "channel": "Gas4Flow",
+          "anomaly_rate": 0.565,
+          "none_baseline_rate": 0.014,
+          "rate_lift_vs_none": 0.551,
+          "median_max_z": 200.05,
+          "dominant_patterns": {
+            "multi_spike": 0.99,
+            "step": 0.01
+          },
+          "median_start_s": 132.0,
+          "median_duration_s": 48.0
+        },
+        {
+          "channel": "Gas5Flow",
+          "anomaly_rate": 0.427,
+          "none_baseline_rate": 0.011,
+          "rate_lift_vs_none": 0.417,
+          "median_max_z": 100.0,
+          "dominant_patterns": {
+            "multi_spike": 0.99,
+            "step": 0.01
+          },
+          "median_start_s": 132.0,
+          "median_duration_s": 48.0
+        }
+      ],
+      "reliably_normal_channels": [
+        {
+          "channel": "SourceRFLoadPower",
+          "normal_rate": 1.0
+        },
+        {
+          "channel": "Heater4Temp",
+          "normal_rate": 1.0
+        },
+        {
+          "channel": "PlatenRFTuningCapacitor",
+          "normal_rate": 0.996
+        },
+        {
+          "channel": "SourceRFReflectedPower",
+          "normal_rate": 0.992
+        },
+        {
+          "channel": "PlatenDcBias",
+          "normal_rate": 0.992
+        },
+        {
+          "channel": "Heater2Temp",
+          "normal_rate": 0.991
+        },
+        {
+          "channel": "PlatenRFReflectedPower",
+          "normal_rate": 0.979
+        }
+      ],
+      "top_sensor_relationships": [
+        {
+          "relationship": "Gas4Flow <-> Pressure [abnormal_co_movement]",
+          "count": 102,
+          "share": 0.425
+        },
+        {
+          "relationship": "Gas5Flow <-> Pressure [abnormal_co_movement]",
+          "count": 74,
+          "share": 0.308
+        }
+      ]
+    },
+    "Scratch": {
+      "train_count": 240,
+      "telemetry_separable_from_none": false,
+      "max_effect_size_vs_none": 0.33,
+      "top_discriminative_features": [
+        {
+          "feature": "ch_Gas5Flow_max_abs_z",
+          "cohen_d": 0.33
+        },
+        {
+          "feature": "ch_Gas5Flow_max_spike_z",
+          "cohen_d": 0.33
+        },
+        {
+          "feature": "ch_Gas5Flow_spike_count",
+          "cohen_d": 0.33
+        },
+        {
+          "feature": "ch_Gas5Flow_bump_z",
+          "cohen_d": 0.311
+        },
+        {
+          "feature": "ch_Gas5Flow_abs_drift_z",
+          "cohen_d": 0.279
+        }
+      ],
+      "any_abnormal_sensor_rate": 0.054,
+      "enriched_abnormal_channels": [],
+      "reliably_normal_channels": [
+        {
+          "channel": "SourceRFLoadPower",
+          "normal_rate": 1.0
+        },
+        {
+          "channel": "Gas5Flow",
+          "normal_rate": 1.0
+        },
+        {
+          "channel": "Pressure",
+          "normal_rate": 1.0
+        },
+        {
+          "channel": "Heater4Temp",
+          "normal_rate": 1.0
+        },
+        {
+          "channel": "Heater2Temp",
+          "normal_rate": 0.996
+        },
+        {
+          "channel": "PlatenRFTuningCapacitor",
+          "normal_rate": 0.996
+        },
+        {
+          "channel": "Gas4Flow",
+          "normal_rate": 0.991
+        },
+        {
+          "channel": "PlatenDcBias",
+          "normal_rate": 0.987
+        },
+        {
+          "channel": "PlatenRFReflectedPower",
+          "normal_rate": 0.987
+        },
+        {
+          "channel": "SourceRFReflectedPower",
+          "normal_rate": 0.983
+        }
+      ],
+      "top_sensor_relationships": []
+    },
+    "none": {
+      "train_count": 580,
+      "telemetry_separable_from_none": false,
+      "max_effect_size_vs_none": 0.0,
+      "top_discriminative_features": [
+        {
+          "feature": "ch_SourceRFLoadPower_max_abs_z",
+          "cohen_d": 0.0
+        },
+        {
+          "feature": "ch_SourceRFLoadPower_p95_abs_z",
+          "cohen_d": 0.0
+        },
+        {
+          "feature": "ch_SourceRFLoadPower_abs_drift_z",
+          "cohen_d": 0.0
+        },
+        {
+          "feature": "ch_SourceRFLoadPower_step_z",
+          "cohen_d": 0.0
+        },
+        {
+          "feature": "ch_SourceRFLoadPower_bump_z",
+          "cohen_d": 0.0
+        }
+      ],
+      "any_abnormal_sensor_rate": 0.079,
+      "enriched_abnormal_channels": [],
+      "reliably_normal_channels": [
+        {
+          "channel": "Heater4Temp",
+          "normal_rate": 1.0
+        },
+        {
+          "channel": "PlatenRFTuningCapacitor",
+          "normal_rate": 1.0
+        },
+        {
+          "channel": "PlatenDcBias",
+          "normal_rate": 0.996
+        },
+        {
+          "channel": "SourceRFLoadPower",
+          "normal_rate": 0.991
+        },
+        {
+          "channel": "PlatenRFReflectedPower",
+          "normal_rate": 0.991
+        },
+        {
+          "channel": "Gas5Flow",
+          "normal_rate": 0.989
+        },
+        {
+          "channel": "Pressure",
+          "normal_rate": 0.989
+        },
+        {
+          "channel": "SourceRFReflectedPower",
+          "normal_rate": 0.989
+        },
+        {
+          "channel": "Gas4Flow",
+          "normal_rate": 0.986
+        },
+        {
+          "channel": "Heater2Temp",
+          "normal_rate": 0.986
+        }
+      ],
+      "top_sensor_relationships": []
+    }
+  }
+}
