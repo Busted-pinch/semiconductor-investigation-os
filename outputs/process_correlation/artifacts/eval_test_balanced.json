@@ -1,34 +1,34 @@
 {
   "split": "test_balanced",
   "n_total": 800,
-  "infer_seconds": 5.69,
-  "ms_per_wafer": 7.11,
+  "infer_seconds": 47.42,
+  "ms_per_wafer": 59.27,
   "overall_all": {
-    "accuracy": 0.9363,
-    "macro_f1": 0.937,
+    "accuracy": 0.9762,
+    "macro_f1": 0.9756,
     "per_group": {
       "Center": {
-        "precision": 0.939,
-        "recall": 0.963,
-        "f1": 0.951,
+        "precision": 1.0,
+        "recall": 0.975,
+        "f1": 0.987,
         "support": 80
       },
       "Edge-Loc": {
-        "precision": 0.814,
-        "recall": 0.988,
-        "f1": 0.893,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
         "support": 80
       },
       "Edge-Ring": {
-        "precision": 0.988,
+        "precision": 1.0,
         "recall": 1.0,
-        "f1": 0.994,
+        "f1": 1.0,
         "support": 80
       },
       "Loc": {
-        "precision": 0.861,
-        "recall": 0.85,
-        "f1": 0.855,
+        "precision": 0.932,
+        "recall": 0.863,
+        "f1": 0.896,
         "support": 80
       },
       "Random": {
@@ -38,59 +38,59 @@
         "support": 80
       },
       "no_etch_signature": {
-        "precision": 0.958,
-        "recall": 0.915,
-        "f1": 0.936,
+        "precision": 0.966,
+        "recall": 0.988,
+        "f1": 0.977,
         "support": 400
       }
     }
   },
   "overall_observable_only": {
     "n": 789,
-    "accuracy": 0.9404,
-    "macro_f1": 0.9417,
+    "accuracy": 0.9797,
+    "macro_f1": 0.9793,
     "per_group": {
       "Center": {
-        "precision": 0.938,
-        "recall": 0.987,
-        "f1": 0.962,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
         "support": 77
       },
       "Edge-Loc": {
-        "precision": 0.809,
-        "recall": 0.987,
-        "f1": 0.889,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
         "support": 77
       },
       "Edge-Ring": {
-        "precision": 0.987,
-        "recall": 1.0,
-        "f1": 0.994,
-        "support": 78
-      },
-      "Loc": {
-        "precision": 0.872,
-        "recall": 0.861,
-        "f1": 0.866,
-        "support": 79
-      },
-      "Random": {
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
         "support": 78
       },
+      "Loc": {
+        "precision": 0.932,
+        "recall": 0.873,
+        "f1": 0.902,
+        "support": 79
+      },
+      "Random": {
+        "precision": 1.0,
+        "recall": 0.987,
+        "f1": 0.994,
+        "support": 78
+      },
       "no_etch_signature": {
-        "precision": 0.966,
-        "recall": 0.915,
-        "f1": 0.94,
+        "precision": 0.973,
+        "recall": 0.988,
+        "f1": 0.98,
         "support": 400
       }
     }
   },
   "cause_hidden": {
     "n": 11,
-    "accuracy": 0.6364
+    "accuracy": 0.7273
   },
   "by_defect_and_size": {
     "Center": {
@@ -102,9 +102,9 @@
       },
       "small": {
         "n": 20,
-        "model_detect": 0.95,
+        "model_detect": 1.0,
         "raw_flag": 1.0,
-        "exact_class": 0.95
+        "exact_class": 1.0
       },
       "medium": {
         "n": 20,
@@ -122,9 +122,9 @@
     "Edge-Loc": {
       "hard": {
         "n": 20,
-        "model_detect": 0.95,
+        "model_detect": 1.0,
         "raw_flag": 1.0,
-        "exact_class": 0.95
+        "exact_class": 1.0
       },
       "small": {
         "n": 19,
@@ -175,14 +175,14 @@
       "hard": {
         "n": 20,
         "model_detect": 0.5,
-        "raw_flag": 0.55,
+        "raw_flag": 0.6,
         "exact_class": 0.5
       },
       "small": {
         "n": 20,
-        "model_detect": 0.95,
-        "raw_flag": 0.95,
-        "exact_class": 0.95
+        "model_detect": 1.0,
+        "raw_flag": 1.0,
+        "exact_class": 1.0
       },
       "medium": {
         "n": 20,
@@ -200,9 +200,9 @@
     "Random": {
       "hard": {
         "n": 20,
-        "model_detect": 1.0,
+        "model_detect": 0.95,
         "raw_flag": 1.0,
-        "exact_class": 1.0
+        "exact_class": 0.95
       },
       "small": {
         "n": 20,
@@ -227,29 +227,29 @@
   "false_alarms": {
     "plain_healthy": {
       "n": 124,
-      "model_fp": 0.1129,
-      "raw_fp": 0.1855
+      "model_fp": 0.0081,
+      "raw_fp": 0.1935
     },
     "harmless_blip": {
       "n": 36,
-      "model_fp": 0.0833,
-      "raw_fp": 0.2222
+      "model_fp": 0.0556,
+      "raw_fp": 0.25
     }
   },
   "non_etch_honesty": {
     "Donut": {
       "n": 80,
-      "pred_no_etch_rate": 0.975,
+      "pred_no_etch_rate": 0.988,
       "raw_flag_rate": 0.212
     },
     "Near-full": {
       "n": 80,
-      "pred_no_etch_rate": 0.9,
-      "raw_flag_rate": 0.212
+      "pred_no_etch_rate": 0.988,
+      "raw_flag_rate": 0.225
     },
     "Scratch": {
       "n": 80,
-      "pred_no_etch_rate": 0.912,
+      "pred_no_etch_rate": 1.0,
       "raw_flag_rate": 0.212
     }
   },
@@ -261,30 +261,26 @@
   },
   "confusion_matrix": {
     "Center": {
-      "Center": 77,
-      "no_etch_signature": 3
+      "Center": 78,
+      "no_etch_signature": 2
     },
     "Edge-Loc": {
-      "Edge-Loc": 79,
-      "no_etch_signature": 1
+      "Edge-Loc": 80
     },
     "Edge-Ring": {
       "Edge-Ring": 80
     },
     "Loc": {
-      "Loc": 68,
-      "no_etch_signature": 12
+      "Loc": 69,
+      "no_etch_signature": 11
     },
     "Random": {
       "Random": 79,
-      "Loc": 1
+      "no_etch_signature": 1
     },
     "no_etch_signature": {
-      "no_etch_signature": 366,
-      "Loc": 10,
-      "Edge-Loc": 18,
-      "Center": 5,
-      "Edge-Ring": 1
+      "no_etch_signature": 395,
+      "Loc": 5
     }
   }
 }

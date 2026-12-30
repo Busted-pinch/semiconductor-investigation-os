@@ -92,13 +92,19 @@ def evaluate_split(split: str) -> dict:
         row = csv_rows[wid]
         raw_defect = row["failureType"]  # WM-811K spelling ('none' for healthy)
         true_group = NO_ETCH_GROUP if raw_defect in indist else raw_defect
-        pred_group = ev["attribution"]["top_hypothesis"]
+        pred_group = ev["predicted_defect_class"]
         is_hidden = _to_bool(row["cause_hidden"])
         is_blip = _to_bool(row["harmless_blip"])
         size = row["size"]
-        raw_flag = bool(ev["abnormal_sensors"]) or bool(ev["multivariate_anomaly_flag"])
+        normal_set = set(ev["normal_parameters"])
+        missing_set = set(ev["missing_parameters"])
+        pred_abn_chs = {
+            item["parameter"]
+            for item in ev["ranking_list"]
+            if item["parameter"] not in normal_set and item["parameter"] not in missing_set
+        }
+        raw_flag = ev["status"] != "normal"
         model_flag = pred_group != NO_ETCH_GROUP
-        pred_abn_chs = {r["channel"] for r in ev["abnormal_sensors"]}
         true_chs = {s for s in row["signals"].split(";") if s}
 
         y_true.append(true_group)

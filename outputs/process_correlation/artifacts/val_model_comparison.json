@@ -1,0 +1,108 @@
+{
+  "winner": "xgb_unw_d3",
+  "results": {
+    "linear_v1": {
+      "accuracy": 0.9467,
+      "macro_f1": 0.9461,
+      "per_f1": {
+        "Center": 0.975,
+        "Edge-Loc": 0.975,
+        "Edge-Ring": 0.992,
+        "Loc": 0.787,
+        "Random": 1.0,
+        "no_etch_signature": 0.948
+      },
+      "loc_hard": 0.4,
+      "center_hard": 0.933,
+      "edge_loc_hard": 0.923,
+      "plain_healthy_fp": 0.06,
+      "blip_fp": 0.1,
+      "non_etch_honesty": 0.9556,
+      "infer_ms_per_wafer": 0.86
+    },
+    "xgb_balanced": {
+      "accuracy": 0.9733,
+      "macro_f1": 0.9709,
+      "per_f1": {
+        "Center": 0.992,
+        "Edge-Loc": 0.992,
+        "Edge-Ring": 1.0,
+        "Loc": 0.875,
+        "Random": 0.992,
+        "no_etch_signature": 0.975
+      },
+      "loc_hard": 0.4,
+      "center_hard": 1.0,
+      "edge_loc_hard": 1.0,
+      "plain_healthy_fp": 0.0,
+      "blip_fp": 0.1,
+      "non_etch_honesty": 0.9944,
+      "infer_ms_per_wafer": 13.49,
+      "fit_s": 19.4,
+      "best_iter": 81
+    },
+    "xgb_unweighted": {
+      "accuracy": 0.975,
+      "macro_f1": 0.9733,
+      "per_f1": {
+        "Center": 0.992,
+        "Edge-Loc": 0.992,
+        "Edge-Ring": 1.0,
+        "Loc": 0.881,
+        "Random": 1.0,
+        "no_etch_signature": 0.975
+      },
+      "loc_hard": 0.4,
+      "center_hard": 1.0,
+      "edge_loc_hard": 1.0,
+      "plain_healthy_fp": 0.0,
+      "blip_fp": 0.05,
+      "non_etch_honesty": 0.9944,
+      "infer_ms_per_wafer": 17.74,
+      "fit_s": 29.7,
+      "best_iter": 95
+    },
+    "xgb_mild_d3": {
+      "accuracy": 0.975,
+      "macro_f1": 0.9728,
+      "per_f1": {
+        "Center": 0.992,
+        "Edge-Loc": 0.992,
+        "Edge-Ring": 1.0,
+        "Loc": 0.885,
+        "Random": 0.992,
+        "no_etch_signature": 0.977
+      },
+      "loc_hard": 0.4,
+      "center_hard": 1.0,
+      "edge_loc_hard": 1.0,
+      "plain_healthy_fp": 0.0,
+      "blip_fp": 0.1,
+      "non_etch_honesty": 0.9944,
+      "infer_ms_per_wafer": 18.18,
+      "fit_s": 21.3,
+      "best_iter": 111
+    },
+    "xgb_unw_d3": {
+      "accuracy": 0.975,
+      "macro_f1": 0.9736,
+      "per_f1": {
+        "Center": 0.992,
+        "Edge-Loc": 0.992,
+        "Edge-Ring": 1.0,
+        "Loc": 0.883,
+        "Random": 1.0,
+        "no_etch_signature": 0.975
+      },
+      "loc_hard": 0.4,
+      "center_hard": 1.0,
+      "edge_loc_hard": 1.0,
+      "plain_healthy_fp": 0.0,
+      "blip_fp": 0.1,
+      "non_etch_honesty": 0.9944,
+      "infer_ms_per_wafer": 16.43,
+      "fit_s": 38.5,
+      "best_iter": 161
+    }
+  }
+}

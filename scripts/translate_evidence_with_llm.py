@@ -86,11 +86,10 @@ def run_per_wafer(model_name: str, split: str, limit: int | None) -> None:
             nl = translate_evidence_with_llm(ev, client)
             record = {
                 "wafer_id": ev["wafer_id"],
-                "overall_status": ev["overall_status"],
-                "top_hypothesis": ev["attribution"]["top_hypothesis"],
-                "top_confidence": ev["attribution"]["top_confidence"],
+                "status": ev["status"],
+                "predicted_defect_class": ev["predicted_defect_class"],
+                "confidence": ev["confidence"],
                 "llm_narrative": nl,
-                "kg_triples": ev["kg_triples"],
             }
             fout.write(json.dumps(record) + "\n")
             fout.flush()
