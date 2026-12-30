@@ -1,253 +1,100 @@
-"""Layer 3: Structured Evidence JSON, Knowledge Graph triples, and LLM translation.
+"""Layer 3: Lean, zero-jargon Evidence JSON, Knowledge Graph triples, and tool/LLM helpers.
 
-The JSON keeps BOTH abnormal AND normal (ruling-out) signals plus missing/unobservable
-channels and cross-sensor relationship states — with ZERO raw arrays and ZERO location fields.
+Output schema (8 top-level keys, compact & cloud-friendly):
+  - wafer_id               : str
+  - status                 : "normal" | "anomalous" | "possible_blip"
+  - predicted_defect_class : str (e.g. "Edge-Ring", "Random", "no_etch_signature")
+  - confidence             : float (0.00 - 1.00)
+  - ranking_list           : list of top-K dicts:
+                             {rank, parameter, value, confidence, reasoning, evidence}
+  - correlations           : list[str] (pattern-agnostic; includes shifted + top-SHAP pairs)
+  - normal_parameters      : list[str] (ruling-out evidence)
+  - missing_parameters     : list[str] (dead / NaN channels — never reported as normal)
+
+Every number, timestamp, value, and relationship string is computed deterministically by
+Python from the raw `(3000, 10)` readings + trained ML model + exact TreeSHAP attributions.
 """
 
 from __future__ import annotations
 
 import json
-from typing import Any, Optional
+from typing import Any
+
+import numpy as np
 
 from .analyzer import WaferAnalysis
 from .model import NO_ETCH_GROUP
 
+# Plain-English phrases for familiar shapes; anything else falls back safely to neutral wording.
+_CO_MOVE_PHRASES: dict[str, str] = {
+    "drift": "drifted together",
+    "bump": "rose and fell together",
+    "spike": "spiked together",
+    "multi_spike": "spiked together",
+    "step": "stepped together",
+}
+
+_ROLE_WORDS: dict[str, str] = {
+    "max_abs_z": "peak deviation",
+    "p95_abs_z": "sustained deviation",
+    "p75_abs_z": "broad deviation",
+    "p50_abs_z": "median shift",
+    "mean_z": "average shift",
+    "signed_mean_z": "average shift",
+    "std_z": "higher variability",
+    "iqr_z": "spread change",
+    "abs_drift_z": "steady drift",
+    "drift_r2": "smooth trend",
+    "step_z": "step shift",
+    "bump_z": "smooth bump",
+    "bump_3_z": "short bump",
+    "max_spike_z": "sharp spike",
+    "p90_spike_z": "repeated spikes",
+    "spike_count": "multiple spike bursts",
+    "spike_count_hi": "repeated fluctuations",
+    "early_late_diff_z": "start-to-end shift",
+    "var_ratio": "variance change",
+    "peak_abs_delta": "large magnitude change",
+    "max_cycle_jump_z": "abrupt jump",
+    "max_signed_z": "high excursion",
+    "min_signed_z": "low excursion",
+    "corr_shift": "changed sensor link",
+    "corr_shift_z": "unusual sensor link",
+    "corr_shift_signed": "shifted correlation",
+    "corr_full": "correlated movement",
+    "spike_corr": "synchronized spikes",
+    "overlap": "overlapping timing",
+}
+
 LLM_RESPONSE_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
-        "executive_summary": {"type": "string"},
-        "abnormal_findings": {"type": "string"},
-        "normal_ruling_out_evidence": {"type": "string"},
-        "sensor_relationships": {"type": "string"},
+        "summary": {"type": "string"},
+        "key_findings": {"type": "string"},
+        "ruling_out_notes": {"type": "string"},
+        "relationship_notes": {"type": "string"},
         "missing_data_caveat": {"type": "string"},
-        "supported_hypothesis": {"type": "string"},
     },
     "required": [
-        "executive_summary",
-        "abnormal_findings",
-        "normal_ruling_out_evidence",
-        "sensor_relationships",
+        "summary",
+        "key_findings",
+        "ruling_out_notes",
+        "relationship_notes",
         "missing_data_caveat",
-        "supported_hypothesis",
     ],
 }
 
 LLM_SYSTEM_PROMPT = (
     "You are the Process Correlation Agent translator in a semiconductor RCA system. "
-    "Translate ONLY the facts and numbers present in the provided Evidence JSON into concise, "
-    "clear engineering prose for the Coordinator Agent, Counterfactual Agent, and Knowledge Base. "
+    "Translate ONLY the facts, values, timestamps, and rankings in the provided JSON into "
+    "concise, clear engineering prose for the Coordinator Agent and human engineer. "
     "Rules: "
-    "(1) Never invent sensor values, timestamps, or physical mechanisms not in the JSON. "
-    "(2) Phrase conclusions as supported correlations/hypotheses, NOT proven causation. "
-    "(3) Explicitly summarize BOTH what deviated AND what remained normal (negative/ruling-out evidence). "
-    "(4) Explicitly flag any missing/dead channels as unobservable—never claim they were normal. "
+    "(1) Never invent sensor readings, timestamps, or physical mechanisms not in the JSON. "
+    "(2) Phrase `predicted_defect_class` and correlations as model-supported hypotheses, NOT proven causation. "
+    "(3) Mention both top-ranked suspect parameters AND normal ruling-out parameters. "
+    "(4) Explicitly flag any `missing_parameters` as unobservable — never call them normal. "
     "(5) Do not reference wafer location or coordinates."
 )
-
-
-def _build_kg_triples(
-    wafer_id: str,
-    abnormal_sensors: list[dict[str, Any]],
-    normal_sensors: list[dict[str, Any]],
-    missing_sensors: list[str],
-    relationships: list[dict[str, Any]],
-    preserved_couplings: list[dict[str, Any]],
-    attribution: dict[str, Any],
-) -> list[list[str]]:
-    """Build deterministic Knowledge Graph triples (subject, predicate, object)."""
-    wid = f"Wafer:{wafer_id}"
-    triples: list[list[str]] = []
-
-    for rec in abnormal_sensors:
-        ch = rec["channel"]
-        triples.append([wid, "EXHIBITS_ANOMALY", f"{ch}:{rec['pattern']}:{rec['direction']}"])
-    for rec in normal_sensors:
-        triples.append([wid, "STAYED_NORMAL", rec["channel"]])
-    for ch in missing_sensors:
-        triples.append([wid, "UNOBSERVABLE_CHANNEL", ch])
-
-    for rel in relationships[:8]:
-        a, b = rel["pair"]
-        pred = rel["relation_state"].upper()
-        triples.append([f"{wid}:{a}", pred, b])
-    for rel in preserved_couplings[:6]:
-        a, b = rel["pair"]
-        triples.append([f"{wid}:{a}", "NORMAL_COUPLING_PRESERVED", b])
-
-    top = attribution.get("top_hypothesis")
-    if top:
-        triples.append([wid, "SUPPORTED_HYPOTHESIS", top])
-    return triples
-
-
-def build_evidence_json(
-    analysis: WaferAnalysis,
-    attribution: dict[str, Any],
-    max_relationships: int = 10,
-    max_preserved: int = 8,
-) -> dict[str, Any]:
-    """Produce compact, LLM-ready Evidence JSON with zero raw arrays and zero location data."""
-    n_abn = len(analysis.abnormal_sensors)
-    top_label = attribution.get("top_hypothesis", "")
-    if n_abn == 0 and not analysis.multivariate_anomaly_flag:
-        overall_status = "no_etch_anomaly_detected"
-    elif top_label == NO_ETCH_GROUP and n_abn >= 1:
-        if n_abn == 1 and analysis.abnormal_sensors[0]["pattern"] == "spike":
-            overall_status = "possible_minor_transient_or_blip"
-        else:
-            overall_status = "minor_variation_within_normal_signature"
-    elif n_abn > 0 or analysis.multivariate_anomaly_flag:
-        overall_status = "anomalous_process_signature"
-    else:
-        overall_status = "indeterminate"
-
-    # Keep abnormal records clean & human-legible for LLM consumption.
-    abn_clean = [
-        {
-            "channel": r["channel"],
-            "pattern": r["pattern"],
-            "direction": r["direction"],
-            "start_s": r["start_s"],
-            "end_s": r["end_s"],
-            "duration_s": r["duration_s"],
-            "event_count": r["event_count"],
-            "peak_delta": r["peak_delta"],
-            "unit": r["unit"],
-            "max_abs_z": r["max_abs_z"],
-            "envelope_ratio": r["envelope_ratio"],
-        }
-        for r in sorted(analysis.abnormal_sensors, key=lambda x: -x["envelope_ratio"])
-    ]
-
-    norm_clean = [
-        {
-            "channel": r["channel"],
-            "max_abs_z": r["max_abs_z"],
-            "drift_delta": r["drift_delta"],
-            "unit": r["unit"],
-            "note": r["note"],
-        }
-        for r in analysis.normal_sensors
-    ]
-
-    rels_clean = analysis.relationships[:max_relationships]
-    pres_clean = analysis.preserved_normal_couplings[:max_preserved]
-    kg_triples = _build_kg_triples(
-        analysis.wafer_id,
-        abn_clean,
-        norm_clean,
-        analysis.missing_sensors,
-        rels_clean,
-        pres_clean,
-        attribution,
-    )
-
-    return {
-        "wafer_id": analysis.wafer_id,
-        "overall_status": overall_status,
-        "data_quality": {
-            "live_channels": analysis.missing_info["live_channel_count"],
-            "total_channels": analysis.missing_info["total_channels"],
-            "overall_gap_pct": analysis.missing_info["overall_gap_pct"],
-            "missing_channels": analysis.missing_sensors,
-            "partial_gap_channels": analysis.missing_info["partial_gap_channels"],
-            "unobservable_pairs_count": analysis.unobservable_pairs_count,
-        },
-        "multivariate_anomaly_score": analysis.multivariate_anomaly_score,
-        "multivariate_anomaly_flag": analysis.multivariate_anomaly_flag,
-        "abnormal_sensors": abn_clean,
-        "normal_sensors": norm_clean,
-        "missing_sensors": analysis.missing_sensors,
-        "sensor_relationships": {
-            "abnormal_or_shifted": rels_clean,
-            "preserved_normal_couplings": pres_clean,
-        },
-        "attribution": attribution,
-        "kg_triples": kg_triples,
-    }
-
-
-def render_deterministic_summary(evidence: dict[str, Any]) -> dict[str, str]:
-    """Deterministic, zero-hallucination natural language summary (also used as offline fallback)."""
-    wid = evidence["wafer_id"]
-    status = evidence["overall_status"]
-    abn = evidence["abnormal_sensors"]
-    norm = evidence["normal_sensors"]
-    miss = evidence["missing_sensors"]
-    rels = evidence["sensor_relationships"]["abnormal_or_shifted"]
-    pres = evidence["sensor_relationships"]["preserved_normal_couplings"]
-    attr = evidence["attribution"]
-    top = attr["top_hypothesis"]
-    conf = attr["top_confidence"]
-
-    if abn:
-        abn_parts = []
-        for r in abn:
-            t_txt = f" starting near {r['start_s']}s" if r["start_s"] is not None else ""
-            d_txt = f" ({r['duration_s']}s)" if r["duration_s"] else ""
-            cnt_txt = f", {r['event_count']} events" if r["pattern"] == "multi_spike" else ""
-            abn_parts.append(
-                f"{r['channel']} showed a {r['direction']} {r['pattern']}{t_txt}{d_txt}"
-                f" (delta {r['peak_delta']:+g} {r['unit']}, max |z|={r['max_abs_z']}{cnt_txt})"
-            )
-        abn_text = "; ".join(abn_parts) + "."
-    else:
-        abn_text = "No individual live sensor exceeded its healthy baseline envelope."
-
-    if norm:
-        names = ", ".join(r["channel"] for r in norm)
-        norm_text = (
-            f"{len(norm)} live sensor(s) remained within normal baseline bounds ({names}), "
-            "providing ruling-out evidence against faults primarily driven by those channels."
-        )
-    else:
-        norm_text = "No live sensors remained within normal bounds."
-
-    rel_parts = []
-    if rels:
-        for r in rels[:4]:
-            rel_parts.append(f"{r['pair'][0]} & {r['pair'][1]}: {r['relation_state']} ({r['note']})")
-    if pres:
-        p_names = ", ".join(f"{r['pair'][0]}-{r['pair'][1]}" for r in pres[:4])
-        rel_parts.append(f"Preserved normal coupling observed for: {p_names}")
-    rel_text = "; ".join(rel_parts) + "." if rel_parts else "No notable abnormal cross-sensor shifts detected."
-
-    if miss:
-        miss_text = (
-            f"Unobservable (100% NaN) channel(s): {', '.join(miss)}. "
-            "Faults exclusively affecting these channel(s) cannot be ruled in or out."
-        )
-    else:
-        miss_text = "All 10 sensor channels were observable (partial random gaps interpolated)."
-
-    if top == NO_ETCH_GROUP:
-        poss = ", ".join(attr.get("possible_classes_if_normal", []))
-        hyp_text = (
-            f"Supported hypothesis: {top} (confidence {conf:.2f}). "
-            f"Etch telemetry alone cannot distinguish among [{poss}]; "
-            "defer to Vision Agent and Coordinator for final classification."
-        )
-    else:
-        drivers = ", ".join(f"{d['feature']} ({d['log_odds_contrib']:+.2f})" for d in attr["supporting_drivers"][:3])
-        hyp_text = (
-            f"Supported hypothesis: {top} (confidence {conf:.2f}, correlation-based, not proven causation). "
-            f"Top supporting drivers: {drivers or 'aggregate residual pattern'}."
-        )
-
-    exec_summary = (
-        f"Wafer {wid} status={status} (multivariate score={evidence['multivariate_anomaly_score']:.2f}). "
-        f"{len(abn)} abnormal, {len(norm)} normal, {len(miss)} missing channel(s). "
-        f"Top supported hypothesis: {top} ({conf:.2f})."
-    )
-    return {
-        "executive_summary": exec_summary,
-        "abnormal_findings": abn_text,
-        "normal_ruling_out_evidence": norm_text,
-        "sensor_relationships": rel_text,
-        "missing_data_caveat": miss_text,
-        "supported_hypothesis": hyp_text,
-    }
-
 
 GLOBAL_LLM_SYSTEM_PROMPT = (
     "You are a semiconductor process engineer building a Knowledge Base from empirical "
@@ -284,11 +131,353 @@ GLOBAL_LLM_RESPONSE_SCHEMA: dict[str, Any] = {
 }
 
 
+def _fmt_num(val: float | None, decimals: int = 4) -> str:
+    if val is None or not np.isfinite(val):
+        return "N/A"
+    if abs(val) >= 100:
+        return f"{val:.1f}"
+    if abs(val) >= 1:
+        return f"{val:.2f}"
+    return f"{val:.{decimals}f}"
+
+
+def _fmt_events(events: list[dict[str, float]], limit: int = 8) -> str:
+    if not events:
+        return "none"
+    parts = [f"{e['start_s']:.0f}-{e['end_s']:.0f}s" for e in events[:limit]]
+    suffix = f", +{len(events) - limit} more" if len(events) > limit else ""
+    return "[" + ", ".join(parts) + suffix + "]"
+
+
+def _human_role(role: str) -> str:
+    if role.startswith("pair:"):
+        parts = role.split(":")
+        other = parts[1] if len(parts) > 1 else "another sensor"
+        metric = parts[2] if len(parts) > 2 else "corr_shift"
+        return f"{_ROLE_WORDS.get(metric, 'link change')} with {other}"
+    return _ROLE_WORDS.get(role, role.replace("_", " "))
+
+
+def _deviation_score(rec: dict[str, Any]) -> float:
+    """Smooth 0..1 score measuring how far a live parameter departed from healthy range."""
+    if rec["status"] == "missing":
+        return 0.0
+    ratio = float(rec.get("envelope_ratio", 0.0))
+    if ratio <= 0.6:
+        return round(0.05 * (ratio / 0.6), 4)
+    if ratio < 1.15:
+        return round(0.05 + 0.35 * ((ratio - 0.6) / 0.55), 4)
+    # Above healthy envelope margin: climbs smoothly toward 1.0.
+    return round(min(1.0, 0.40 + 0.60 * (1.0 - np.exp(-0.9 * (ratio - 1.15)))), 4)
+
+
+def _format_correlation_line(entry: dict[str, Any]) -> str:
+    """Format one pair relationship without ever dropping unknown/non-standard patterns."""
+    a, b = entry["pair"]
+    state = entry["relation_state"]
+    h = entry["healthy_corr_mean"]
+    wc = entry["wafer_corr_window"]
+    wf = entry["wafer_corr_full"]
+    ov = entry["temporal_overlap"]
+    sc = entry.get("spike_corr", 0.0)
+    pi = entry.get("pattern_i", "none")
+    pj = entry.get("pattern_j", "none")
+
+    if state == "abnormal_co_movement":
+        if pi == pj and pi in _CO_MOVE_PHRASES:
+            phrase = _CO_MOVE_PHRASES[pi]
+        else:
+            phrase = "deviated together"
+        return (
+            f"{a} and {b} {phrase} "
+            f"(healthy corr {h:+.2f} -> wafer corr {wc:+.2f}, {int(round(ov * 100))}% overlap)"
+        )
+    if state == "broken_normal_coupling":
+        return (
+            f"{a} and {b} diverged from their normal link "
+            f"(healthy corr {h:+.2f} -> window corr {wc:+.2f})"
+        )
+    if state == "emergent_coupling":
+        return (
+            f"{a} and {b} moved strongly together "
+            f"(healthy corr {h:+.2f} -> wafer corr {wf:+.2f})"
+        )
+    if state == "shifted_relationship":
+        return (
+            f"{a} and {b} changed relationship "
+            f"(healthy corr {h:+.2f} -> window corr {wc:+.2f}, shift {entry['corr_shift']:+.2f})"
+        )
+    # Fallback for SHAP-highlighted pairs that didn't cross a fixed rule threshold:
+    if abs(sc) >= 0.45:
+        return (
+            f"{a} and {b} showed synchronized short fluctuations "
+            f"(spike corr {sc:+.2f}, healthy corr {h:+.2f})"
+        )
+    return (
+        f"{a} and {b} flagged by model "
+        f"(healthy corr {h:+.2f} -> wafer corr {wc:+.2f}, shift {entry['corr_shift']:+.2f})"
+    )
+
+
+def _build_ranking_entry_text(
+    rec: dict[str, Any],
+    rank: int,
+    predicted_class: str,
+    top_roles: list[str],
+    pair_hint: str | None,
+) -> tuple[str, str]:
+    """Deterministic plain-English (reasoning, evidence) built purely from real numbers."""
+    status = rec["status"]
+    pattern = rec["pattern"]
+    direction = rec["direction"]
+    unit = rec["unit"]
+    base = rec["baseline_value"]
+    peak = rec["peak_value"]
+    peak_s = rec["peak_s"]
+    steady = rec["steady_value"]
+    delta = rec["peak_delta"]
+    events = rec["events"]
+
+    if status == "missing":
+        return (
+            "Sensor offline (all readings blank); cannot rule in or out.",
+            "All 3000 readings are NaN.",
+        )
+
+    role_phrase = ", ".join(_human_role(r) for r in top_roles[:2]) if top_roles else ""
+
+    if status == "abnormal":
+        dir_word = "upward" if direction == "up" else ("downward" if direction == "down" else "mixed")
+        shape_phrase = {
+            "drift": f"Sustained {dir_word} drift",
+            "bump": f"Smooth {dir_word} bump",
+            "step": f"Sudden {dir_word} step",
+            "spike": f"Brief {dir_word} spike",
+            "multi_spike": f"Repeated {dir_word} spikes ({len(events)} events)",
+            "deviation": f"Unusual {dir_word} deviation",
+        }.get(pattern, f"Unusual {dir_word} deviation")
+
+        if predicted_class == NO_ETCH_GROUP:
+            reasoning = f"{shape_phrase} noted, but overall pattern still fits within normal variation."
+        elif role_phrase:
+            reasoning = f"{shape_phrase} ({role_phrase}) supported the {predicted_class} prediction."
+        else:
+            reasoning = f"{shape_phrase} supported the {predicted_class} prediction."
+
+        # Keep displayed delta self-consistent with `baseline_value -> peak_value`!
+        if base is not None and peak is not None and np.isfinite(base) and np.isfinite(peak):
+            if unit == "%":
+                calc_delta = (peak - base) / max(abs(base), 1e-6) * 100.0
+                delta_txt = f"{calc_delta:+.2f}%"
+            else:
+                calc_delta = peak - base
+                delta_txt = f"{calc_delta:+.2f} {unit}"
+        else:
+            delta_txt = f"{delta:+.3g}{unit}" if unit == "%" else f"{delta:+.2f} {unit}"
+        ev_parts = [
+            f"Normal ~{_fmt_num(base)} -> peak {_fmt_num(peak)} ({delta_txt}) at {peak_s:.1f}s",
+            f"events: {_fmt_events(events)}",
+        ]
+        if pair_hint:
+            ev_parts.append(pair_hint)
+        evidence = "; ".join(ev_parts) + "."
+        return reasoning, evidence
+
+    # Normal channel (ruling-out evidence) — note if model still weighed it subtly!
+    if role_phrase and predicted_class != NO_ETCH_GROUP and rank <= 2:
+        reasoning = f"Within normal envelope, though model noted subtle {role_phrase}."
+    elif predicted_class == NO_ETCH_GROUP:
+        reasoning = "Stayed within normal range."
+    else:
+        reasoning = "Stayed within normal range; reduces support for faults on this parameter."
+
+    ev_parts = [f"Remained near baseline ~{_fmt_num(base)} (typical {_fmt_num(steady)}) during steady run (60-594s)"]
+    if pair_hint:
+        ev_parts.append(pair_hint)
+    evidence = "; ".join(ev_parts) + "."
+    return reasoning, evidence
+
+
+def build_evidence_json(
+    analysis: WaferAnalysis,
+    attribution: dict[str, Any],
+    top_k: int = 5,
+    max_correlations: int = 6,
+) -> dict[str, Any]:
+    """Build the lean, zero-jargon 8-key Process Correlation output for one wafer."""
+    pred_class = str(attribution["top_hypothesis"])
+    pred_conf = round(float(attribution["top_confidence"]), 4)
+    param_model_scores: dict[str, float] = attribution.get("parameter_model_scores", {})
+    param_top_roles: dict[str, list[str]] = attribution.get("parameter_top_roles", {})
+    pair_shap_scores: dict[str, float] = attribution.get("pair_shap_scores", {})
+
+    n_abn = len(analysis.abnormal_sensors)
+    if pred_class == NO_ETCH_GROUP:
+        if n_abn == 0 and not analysis.multivariate_anomaly_flag:
+            status = "normal"
+        else:
+            status = "possible_blip"
+    else:
+        status = "anomalous"
+
+    # Build pattern-agnostic correlations: ALWAYS include rule-flagged shifted pairs
+    # PLUS any pair that the ML model/TreeSHAP gave meaningful weight to!
+    seen_pairs: set[tuple[str, str]] = set()
+    corr_lines: list[str] = []
+    pair_hint_by_ch: dict[str, str] = {}
+
+    for entry in analysis.relationships:
+        key = (entry["pair"][0], entry["pair"][1])
+        if key in seen_pairs:
+            continue
+        seen_pairs.add(key)
+        line = _format_correlation_line(entry)
+        corr_lines.append(line)
+        a, b = key
+        pair_hint_by_ch.setdefault(a, f"corr with {b} {entry['healthy_corr_mean']:+.2f}->{entry['wafer_corr_window']:+.2f}")
+        pair_hint_by_ch.setdefault(b, f"corr with {a} {entry['healthy_corr_mean']:+.2f}->{entry['wafer_corr_window']:+.2f}")
+        if len(corr_lines) >= max_correlations:
+            break
+
+    if len(corr_lines) < max_correlations:
+        for pair_key, shap_sc in sorted(pair_shap_scores.items(), key=lambda kv: -kv[1]):
+            if "__" not in pair_key or shap_sc < 0.15:
+                continue
+            a, b = pair_key.split("__", 1)
+            key = (a, b) if (a, b) in analysis.pair_lookup else (b, a)
+            if key in seen_pairs or key not in analysis.pair_lookup:
+                continue
+            entry = analysis.pair_lookup[key]
+            # Only add if there's an actual shift/fluctuation worth noting (or strong SHAP).
+            if abs(entry["corr_shift"]) < 0.15 and abs(entry["spike_corr"]) < 0.35 and shap_sc < 0.40:
+                continue
+            seen_pairs.add(key)
+            corr_lines.append(_format_correlation_line(entry))
+            pair_hint_by_ch.setdefault(key[0], f"corr with {key[1]} {entry['healthy_corr_mean']:+.2f}->{entry['wafer_corr_window']:+.2f}")
+            pair_hint_by_ch.setdefault(key[1], f"corr with {key[0]} {entry['healthy_corr_mean']:+.2f}->{entry['wafer_corr_window']:+.2f}")
+            if len(corr_lines) >= max_correlations:
+                break
+
+    # Score & rank ALL 10 parameters using blended (deviation strength + ML/SHAP attribution).
+    scored_rows: list[tuple[int, float, dict[str, Any]]] = []
+    for rec in analysis.channel_records:
+        ch = rec["channel"]
+        if rec["status"] == "missing":
+            # Dead channels always sort after live ones with `value: null, confidence: null`.
+            scored_rows.append((1, -1.0, {
+                "parameter": ch,
+                "value": None,
+                "confidence": None,
+                "rec": rec,
+                "top_roles": [],
+            }))
+            continue
+
+        dev_sc = _deviation_score(rec)
+        mdl_sc = float(param_model_scores.get(ch, 0.0))
+        if pred_class == NO_ETCH_GROUP:
+            # On normal/non-etch wafers keep per-parameter confidence visibly low & honest.
+            comb = min(0.25, 0.35 * dev_sc + 0.15 * mdl_sc)
+        elif rec["status"] == "normal":
+            comb = min(0.45, 0.35 * dev_sc + 0.45 * mdl_sc)
+        else:
+            comb = 0.45 * dev_sc + 0.55 * mdl_sc
+        comb = round(float(np.clip(comb, 0.0, 0.99)), 2)
+        val = rec["peak_value"] if rec["status"] == "abnormal" else rec["steady_value"]
+        scored_rows.append((0, comb, {
+            "parameter": ch,
+            "value": val,
+            "confidence": comb,
+            "rec": rec,
+            "top_roles": param_top_roles.get(ch, []),
+        }))
+
+    scored_rows.sort(key=lambda t: (t[0], -t[1]))
+
+    # Always include ALL abnormal sensors even if > top_k, plus remaining up to top_k.
+    chosen = scored_rows[:top_k]
+    chosen_names = {item[2]["parameter"] for item in chosen}
+    for row in scored_rows[top_k:]:
+        if row[2]["rec"]["status"] == "abnormal" and row[2]["parameter"] not in chosen_names:
+            chosen.append(row)
+            chosen_names.add(row[2]["parameter"])
+
+    ranking_list: list[dict[str, Any]] = []
+    for rank, (_, _, info) in enumerate(chosen, start=1):
+        ch = info["parameter"]
+        reasoning, evidence_txt = _build_ranking_entry_text(
+            info["rec"],
+            rank=rank,
+            predicted_class=pred_class,
+            top_roles=info["top_roles"],
+            pair_hint=pair_hint_by_ch.get(ch),
+        )
+        ranking_list.append({
+            "rank": rank,
+            "parameter": ch,
+            "value": info["value"],
+            "confidence": info["confidence"],
+            "reasoning": reasoning,
+            "evidence": evidence_txt,
+        })
+
+    normal_params = [r["channel"] for r in analysis.normal_sensors]
+    missing_params = list(analysis.missing_sensors)
+
+    return {
+        "wafer_id": analysis.wafer_id,
+        "status": status,
+        "predicted_defect_class": pred_class,
+        "confidence": pred_conf,
+        "ranking_list": ranking_list,
+        "correlations": corr_lines,
+        "normal_parameters": normal_params,
+        "missing_parameters": missing_params,
+    }
+
+
+def to_kg_triples(evidence: dict[str, Any]) -> list[list[str]]:
+    """Derive deterministic Knowledge Graph triples on-the-fly from the lean 8-key JSON."""
+    wid = f"Wafer:{evidence['wafer_id']}"
+    triples: list[list[str]] = [
+        [wid, "PREDICTED_DEFECT_CLASS", evidence["predicted_defect_class"]],
+    ]
+    normal_set = set(evidence.get("normal_parameters", []))
+    missing_set = set(evidence.get("missing_parameters", []))
+    for item in evidence.get("ranking_list", []):
+        p = item["parameter"]
+        if p in missing_set:
+            continue
+        if p not in normal_set:
+            triples.append([wid, "SUSPECT_PARAMETER", f"{p}:rank{item['rank']}"])
+    for ch in evidence.get("normal_parameters", []):
+        triples.append([wid, "STAYED_NORMAL", ch])
+    for ch in evidence.get("missing_parameters", []):
+        triples.append([wid, "UNOBSERVABLE_CHANNEL", ch])
+    for line in evidence.get("correlations", []):
+        if " and " in line:
+            head = line.split(" ", 3)
+            if len(head) >= 3:
+                triples.append([f"{wid}:{head[0]}", "CORRELATED_WITH", head[2]])
+    return triples
+
+
+def to_networkx_graph(evidence_list: list[dict[str, Any]]):
+    """Build a directed MultiDiGraph from one or more wafers' lean Evidence JSONs."""
+    import networkx as nx
+
+    g = nx.MultiDiGraph()
+    for ev in evidence_list:
+        for subj, pred, obj in to_kg_triples(ev):
+            g.add_edge(subj, obj, relation=pred, wafer_id=ev["wafer_id"])
+    return g
+
+
 def translate_evidence_with_llm(
     evidence: dict[str, Any],
     llm_client: Any,
 ) -> dict[str, str]:
-    """Translate structured Evidence JSON into natural language via a live `llm_client`.
+    """Translate lean Evidence JSON into natural language via a live `llm_client`.
 
     No silent offline fallback: raises loudly if `llm_client` is missing, errors, or
     returns output that does not match `LLM_RESPONSE_SCHEMA`.
@@ -296,11 +485,10 @@ def translate_evidence_with_llm(
     if llm_client is None:
         raise ValueError("A live `llm_client` is required (offline fallback is disabled).")
 
-    clean_ev = {k: v for k, v in evidence.items() if k != "narrative"}
     prompt = (
-        "Translate the following wafer Process Correlation Evidence JSON into the required "
-        "structured engineering summary:\n\n"
-        + json.dumps(clean_ev, indent=2)
+        "Translate the following wafer Process Correlation JSON into the required "
+        "concise engineering summary:\n\n"
+        + json.dumps(evidence, indent=2)
     )
     old_system = getattr(getattr(llm_client, "conversation", None), "system", None)
     if getattr(llm_client, "conversation", None) is not None:
@@ -319,14 +507,3 @@ def translate_evidence_with_llm(
     finally:
         if getattr(llm_client, "conversation", None) is not None:
             llm_client.conversation.system = old_system
-
-
-def to_networkx_graph(evidence_list: list[dict[str, Any]]):
-    """Build a directed MultiDiGraph from one or more wafers' `kg_triples`."""
-    import networkx as nx
-
-    g = nx.MultiDiGraph()
-    for ev in evidence_list:
-        for subj, pred, obj in ev.get("kg_triples", []):
-            g.add_edge(subj, obj, relation=pred, wafer_id=ev["wafer_id"])
-    return g

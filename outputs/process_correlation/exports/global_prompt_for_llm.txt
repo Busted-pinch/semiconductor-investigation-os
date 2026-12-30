@@ -152,9 +152,9 @@ INPUT (TRAIN-ONLY EMPIRICAL SIGNATURE MAP):
       ],
       "top_sensor_relationships": [
         {
-          "relationship": "SourceRFLoadPower <-> Heater2Temp [emergent_coupling]",
-          "count": 25,
-          "share": 0.104
+          "relationship": "SourceRFLoadPower <-> Heater2Temp [shifted_relationship]",
+          "count": 22,
+          "share": 0.092
         }
       ]
     },
@@ -324,6 +324,16 @@ INPUT (TRAIN-ONLY EMPIRICAL SIGNATURE MAP):
           "relationship": "Heater2Temp <-> Heater4Temp [abnormal_co_movement]",
           "count": 173,
           "share": 0.721
+        },
+        {
+          "relationship": "Heater2Temp <-> Heater4Temp [shifted_relationship]",
+          "count": 30,
+          "share": 0.125
+        },
+        {
+          "relationship": "Gas4Flow <-> Heater4Temp [shifted_relationship]",
+          "count": 24,
+          "share": 0.1
         }
       ]
     },
@@ -424,8 +434,8 @@ INPUT (TRAIN-ONLY EMPIRICAL SIGNATURE MAP):
         },
         {
           "relationship": "Heater2Temp <-> Heater4Temp [emergent_coupling]",
-          "count": 39,
-          "share": 0.163
+          "count": 31,
+          "share": 0.129
         }
       ]
     },
@@ -691,6 +701,11 @@ INPUT (TRAIN-ONLY EMPIRICAL SIGNATURE MAP):
           "relationship": "Gas5Flow <-> Pressure [abnormal_co_movement]",
           "count": 74,
           "share": 0.308
+        },
+        {
+          "relationship": "Pressure <-> SourceRFReflectedPower [shifted_relationship]",
+          "count": 23,
+          "share": 0.096
         }
       ]
     },

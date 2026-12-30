@@ -1,4 +1,12 @@
-"""Orchestrator for the train-only Process Correlation Agent."""
+"""Orchestrator for the train-only Process Correlation Agent.
+
+Supports cloud-deployable XGBoost + exact TreeSHAP bundle:
+  - `xgb_model.ubj`   (XGBoost Universal Binary JSON — safe, version-stable)
+  - `baseline.npz`    (train-only healthy baseline arrays)
+  - `metadata.json`   (feature names, classes, thresholds, version, backend)
+
+Also stays pluggable for the legacy pure-NumPy L2-softmax model via `AttributionProtocol`.
+"""
 
 from __future__ import annotations
 
@@ -18,10 +26,29 @@ from .model import (
     fit_softmax_model,
 )
 from .signals import HealthyBaseline, fit_healthy_baseline, inspect_missingness, reduce_to_cycles
+from .xgb_model import XGBShapAttributionModel, fit_xgb_model
+
+BUNDLE_VERSION = "2.0.0"
+
+
+def _precompute_cycles(
+    sensors: np.ndarray,
+    channels: list[str],
+) -> tuple[np.ndarray, np.ndarray, list[dict[str, Any]]]:
+    n = len(sensors)
+    all_levels = np.empty((n, 100, len(channels)), dtype=np.float64)
+    all_raws = np.empty((n, 100, len(channels)), dtype=np.float64)
+    all_miss: list[dict[str, Any]] = []
+    for i in range(n):
+        all_miss.append(inspect_missingness(sensors[i], channels))
+        lv, rw, _ = reduce_to_cycles(sensors[i], channels)
+        all_levels[i] = lv
+        all_raws[i] = rw
+    return all_levels, all_raws, all_miss
 
 
 class ProcessCorrelationAgent:
-    """Learns strictly from `train.npz` and explains every wafer's telemetry."""
+    """Learns strictly from `train.npz` and produces lean ranked telemetry findings."""
 
     def __init__(
         self,
@@ -29,11 +56,13 @@ class ProcessCorrelationAgent:
         model: AttributionProtocol,
         signature_map: dict[str, Any],
         translator: Optional[TranslatorProtocol] = None,
+        backend: str = "xgb",
     ):
         self.baseline = baseline
         self.model = model
         self.signature_map = signature_map
         self.translator = translator
+        self.backend = backend
 
     @classmethod
     def fit_from_arrays(
@@ -42,29 +71,22 @@ class ProcessCorrelationAgent:
         channels: list[str],
         failure_types: np.ndarray,
         wafer_ids: Optional[np.ndarray] = None,
+        backend: str = "xgb",
         l2_reg: float = 4.0,
+        xgb_params: Optional[dict[str, Any]] = None,
+        num_boost_round: int = 260,
+        balanced_weights: bool = True,
         separability_threshold: float = 0.50,
         precomputed_cache: Optional[tuple[np.ndarray, np.ndarray, list[dict[str, Any]]]] = None,
+        val_sensors: Optional[np.ndarray] = None,
+        val_failure_types: Optional[np.ndarray] = None,
     ) -> tuple["ProcessCorrelationAgent", list[WaferAnalysis]]:
-        """Fit baseline, global signature map, and interpretable attribution model.
-
-        Strict boundary: accepts ONLY `sensors`, `channels`, and `failure_types` target.
-        """
+        """Fit baseline, global signature map, and attribution model strictly on train."""
         labels = [str(x) for x in failure_types]
-        if wafer_ids is None:
-            wids = [f"TR{i:04d}" for i in range(len(sensors))]
-        else:
-            wids = [str(x) for x in wafer_ids]
+        wids = [f"TR{i:04d}" for i in range(len(sensors))] if wafer_ids is None else [str(x) for x in wafer_ids]
 
         if precomputed_cache is None:
-            all_levels = np.empty((len(sensors), 100, len(channels)), dtype=np.float64)
-            all_raws = np.empty((len(sensors), 100, len(channels)), dtype=np.float64)
-            all_miss: list[dict[str, Any]] = []
-            for i in range(len(sensors)):
-                all_miss.append(inspect_missingness(sensors[i], channels))
-                lv, rw, _ = reduce_to_cycles(sensors[i], channels)
-                all_levels[i] = lv
-                all_raws[i] = rw
+            all_levels, all_raws, all_miss = _precompute_cycles(sensors, channels)
         else:
             all_levels, all_raws, all_miss = precomputed_cache
 
@@ -90,49 +112,101 @@ class ProcessCorrelationAgent:
             channels,
             separability_threshold=separability_threshold,
         )
-        model = fit_softmax_model(
-            analyses,
-            labels,
-            indistinguishable_classes=indistinguishable,
-            l2_reg=l2_reg,
-        )
-        return cls(baseline=baseline, model=model, signature_map=signature_map), analyses
+
+        if backend == "xgb":
+            val_analyses = None
+            val_labels = None
+            if val_sensors is not None and val_failure_types is not None:
+                v_lv, v_rw, v_ms = _precompute_cycles(val_sensors, channels)
+                val_labels = [str(x) for x in val_failure_types]
+                val_analyses = [
+                    analyze_wafer_telemetry(
+                        val_sensors[i],
+                        baseline,
+                        wafer_id=f"VA{i:04d}",
+                        precomputed=(v_lv[i], v_rw[i], v_ms[i]),
+                    )
+                    for i in range(len(val_sensors))
+                ]
+            model: AttributionProtocol = fit_xgb_model(
+                analyses,
+                labels,
+                indistinguishable_classes=indistinguishable,
+                channels=channels,
+                params=xgb_params,
+                num_boost_round=num_boost_round,
+                balanced_weights=balanced_weights,
+                val_analyses=val_analyses,
+                val_labels=val_labels,
+            )
+        elif backend == "linear":
+            model = fit_softmax_model(
+                analyses,
+                labels,
+                indistinguishable_classes=indistinguishable,
+                l2_reg=l2_reg,
+            )
+        else:
+            raise ValueError(f"Unknown backend: {backend}")
+
+        return cls(
+            baseline=baseline,
+            model=model,
+            signature_map=signature_map,
+            backend=backend,
+        ), analyses
 
     @classmethod
     def fit_from_npz(
         cls,
         train_npz_path: str | Path,
-        l2_reg: float = 4.0,
-        separability_threshold: float = 0.50,
+        backend: str = "xgb",
+        val_npz_path: Optional[str | Path] = None,
+        **kwargs: Any,
     ) -> tuple["ProcessCorrelationAgent", list[WaferAnalysis], list[str]]:
-        """Load strictly `sensors`, `channels`, `failureType`, `wafer_id` from `train.npz`."""
+        """Load strictly `sensors`, `channels`, `failureType`, `wafer_id` from `.npz`."""
         d = np.load(train_npz_path, allow_pickle=True)
-        # Intentionally NEVER touches location_coordinates, masks, controls, or CSVs!
         sensors = d["sensors"]
         channels = [str(c) for c in d["channels"]]
         failure_types = d["failureType"]
         wafer_ids = d["wafer_id"] if "wafer_id" in d.files else None
+
+        val_sensors = None
+        val_ft = None
+        if val_npz_path is not None:
+            vd = np.load(val_npz_path, allow_pickle=True)
+            val_sensors = vd["sensors"]
+            val_ft = vd["failureType"]
+
         agent, analyses = cls.fit_from_arrays(
             sensors,
             channels,
             failure_types,
             wafer_ids=wafer_ids,
-            l2_reg=l2_reg,
-            separability_threshold=separability_threshold,
+            backend=backend,
+            val_sensors=val_sensors,
+            val_failure_types=val_ft,
+            **kwargs,
         )
         return agent, analyses, [str(x) for x in failure_types]
+
+    def _model_features(self, analysis: WaferAnalysis) -> dict[str, float]:
+        if isinstance(self.model, XGBShapAttributionModel):
+            return analysis.ml_features
+        return analysis.feature_vector
 
     def analyze_wafer(
         self,
         sensors_run: np.ndarray,
         wafer_id: str = "UNKNOWN",
-        with_narrative: bool = True,
+        top_k: int = 5,
+        with_narrative: bool = False,
         llm_client: Optional[Any] = None,
     ) -> dict[str, Any]:
-        """Analyze one `(3000, 10)` wafer and return structured Evidence JSON (+ optional NLP)."""
+        """Analyze one `(3000, 10)` wafer run and return the lean 8-key JSON."""
         analysis = analyze_wafer_telemetry(sensors_run, self.baseline, wafer_id=wafer_id)
-        attribution = self.model.explain_one(analysis.feature_vector)
-        evidence = build_evidence_json(analysis, attribution)
+        attribution = self.model.explain_one(self._model_features(analysis), top_k=top_k)
+        evidence = build_evidence_json(analysis, attribution, top_k=top_k)
         if with_narrative:
             if self.translator is not None and llm_client is None:
                 evidence["narrative"] = self.translator(evidence)
@@ -141,27 +215,79 @@ class ProcessCorrelationAgent:
         return evidence
 
     def save(self, out_dir: str | Path) -> None:
+        """Save cloud-deployable bundle: (`xgb_model.ubj` + `baseline.npz` + `metadata.json`)."""
         out = Path(out_dir)
         out.mkdir(parents=True, exist_ok=True)
-        arrays = {}
-        arrays.update(self.baseline.to_arrays())
-        arrays.update(self.model.to_arrays())
-        np.savez_compressed(out / "baseline_and_model.npz", **arrays)
-        meta = {
-            "channel_thresholds": self.baseline.channel_thresholds,
-            "signature_map": self.signature_map,
-        }
-        (out / "signature_map.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+
+        if isinstance(self.model, XGBShapAttributionModel):
+            # Clean cloud-safe deployment bundle (NO pickle!).
+            self.model.save_ubj(out / "xgb_model.ubj")
+            np.savez_compressed(out / "baseline.npz", **self.baseline.to_arrays())
+            metadata = {
+                "version": BUNDLE_VERSION,
+                "backend": "xgb",
+                "model_file": "xgb_model.ubj",
+                "baseline_file": "baseline.npz",
+                "channels": list(self.baseline.channels),
+                "feature_names": self.model.feature_names,
+                "target_groups": self.model.target_groups,
+                "indistinguishable_classes": self.model.indistinguishable_classes,
+                "xgb_params": self.model.params,
+                "channel_thresholds": self.baseline.channel_thresholds,
+            }
+            (out / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+            (out / "signature_map.json").write_text(
+                json.dumps(
+                    {
+                        "channel_thresholds": self.baseline.channel_thresholds,
+                        "signature_map": self.signature_map,
+                    },
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+        else:
+            arrays = {}
+            arrays.update(self.baseline.to_arrays())
+            arrays.update(self.model.to_arrays())
+            np.savez_compressed(out / "baseline_and_model.npz", **arrays)
+            meta = {
+                "version": "1.0.0",
+                "backend": "linear",
+                "channel_thresholds": self.baseline.channel_thresholds,
+                "signature_map": self.signature_map,
+            }
+            (out / "signature_map.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
     @classmethod
     def load(cls, artifact_dir: str | Path) -> "ProcessCorrelationAgent":
+        """Load cloud-deployable XGBoost bundle if present, else fallback to v1 linear bundle."""
         d = Path(artifact_dir)
+        meta_path = d / "metadata.json"
+        if meta_path.exists():
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            if meta.get("backend") == "xgb" and (d / meta["model_file"]).exists():
+                bl_raw = np.load(d / meta["baseline_file"], allow_pickle=True)
+                bl_arrays = {k: bl_raw[k] for k in bl_raw.files}
+                baseline = HealthyBaseline.from_arrays(bl_arrays, meta["channel_thresholds"])
+                model = XGBShapAttributionModel.load_ubj(
+                    d / meta["model_file"],
+                    feature_names=meta["feature_names"],
+                    target_groups=meta["target_groups"],
+                    indistinguishable_classes=meta["indistinguishable_classes"],
+                    channels=meta["channels"],
+                    params=meta.get("xgb_params", {}),
+                )
+                sig_meta = json.loads((d / "signature_map.json").read_text(encoding="utf-8")) if (d / "signature_map.json").exists() else {"signature_map": {}}
+                return cls(baseline=baseline, model=model, signature_map=sig_meta["signature_map"], backend="xgb")
+
+        # Legacy v1 bundle compatibility.
         raw = np.load(d / "baseline_and_model.npz", allow_pickle=True)
         arrays = {k: raw[k] for k in raw.files}
-        meta = json.loads((d / "signature_map.json").read_text(encoding="utf-8"))
-        baseline = HealthyBaseline.from_arrays(arrays, meta["channel_thresholds"])
+        sig_meta = json.loads((d / "signature_map.json").read_text(encoding="utf-8"))
+        baseline = HealthyBaseline.from_arrays(arrays, sig_meta["channel_thresholds"])
         model = InterpretableAttributionModel.from_arrays(arrays)
-        return cls(baseline=baseline, model=model, signature_map=meta["signature_map"])
+        return cls(baseline=baseline, model=model, signature_map=sig_meta["signature_map"], backend="linear")
 
 
 def stratified_train_cv(
@@ -170,13 +296,13 @@ def stratified_train_cv(
     failure_types: np.ndarray,
     n_folds: int = 5,
     seed: int = 42,
+    backend: str = "xgb",
     l2_reg: float = 4.0,
 ) -> dict[str, Any]:
     """Run honest k-fold CV strictly INSIDE `train.npz` (never touches val/test!)."""
     labels = [str(x) for x in failure_types]
     rng = np.random.default_rng(seed)
 
-    # Stratified fold assignment across raw classes.
     folds = np.zeros(len(labels), dtype=int)
     for cls in sorted(set(labels)):
         idx = np.where(np.array(labels) == cls)[0]
@@ -186,17 +312,7 @@ def stratified_train_cv(
 
     y_true_group: list[str] = []
     y_pred_group: list[str] = []
-    abn_by_raw: dict[str, list[bool]] = {c: [] for c in sorted(set(labels))}
-
-    # Pre-reduce each wafer independently ONCE (zero cross-wafer leakage).
-    all_levels = np.empty((len(sensors), 100, len(channels)), dtype=np.float64)
-    all_raws = np.empty((len(sensors), 100, len(channels)), dtype=np.float64)
-    all_miss: list[dict[str, Any]] = []
-    for i in range(len(sensors)):
-        all_miss.append(inspect_missingness(sensors[i], channels))
-        lv, rw, _ = reduce_to_cycles(sensors[i], channels)
-        all_levels[i] = lv
-        all_raws[i] = rw
+    all_levels, all_raws, all_miss = _precompute_cycles(sensors, channels)
 
     for fold in range(n_folds):
         tr_idx = np.where(folds != fold)[0]
@@ -205,6 +321,7 @@ def stratified_train_cv(
             sensors[tr_idx],
             channels,
             failure_types[tr_idx],
+            backend=backend,
             l2_reg=l2_reg,
             precomputed_cache=(
                 all_levels[tr_idx],
@@ -220,13 +337,10 @@ def stratified_train_cv(
                 wafer_id=f"CV{i}",
                 precomputed=(all_levels[i], all_raws[i], all_miss[i]),
             )
-            pred = agent.model.explain_one(an.feature_vector)["top_hypothesis"]
+            pred = agent.model.explain_one(agent._model_features(an))["top_hypothesis"]
             raw = labels[i]
-            true_g = NO_ETCH_GROUP if raw in indist else raw
-            y_true_group.append(true_g)
+            y_true_group.append(NO_ETCH_GROUP if raw in indist else raw)
             y_pred_group.append(pred)
-            abn_by_raw[raw].append(bool(an.abnormal_sensors) or an.multivariate_anomaly_flag)
-
         print(f"      CV fold {fold + 1}/{n_folds} done.", flush=True)
 
     groups = sorted(set(y_true_group) | set(y_pred_group))
@@ -250,11 +364,9 @@ def stratified_train_cv(
 
     acc = sum(t == p for t, p in zip(y_true_group, y_pred_group)) / max(len(y_true_group), 1)
     return {
+        "backend": backend,
         "n_folds": n_folds,
         "overall_group_accuracy": round(acc, 4),
         "macro_f1": round(float(np.mean(f1s)), 4),
         "per_group": per_group,
-        "anomaly_flag_rate_by_raw_class": {
-            c: round(float(np.mean(v)), 3) for c, v in abn_by_raw.items()
-        },
     }

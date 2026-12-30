@@ -1,21 +1,20 @@
-"""Layer 2a: per-wafer sensor pattern extraction and cross-sensor relationship analysis.
+"""Layer 2a: per-wafer telemetry feature extraction, exact timestamps, and pair relations.
 
-For every individual wafer, captures ALL THREE states:
-  1. Abnormal sensors (shape, direction, timing, magnitude, z-score)
-  2. Normal sensors (explicit ruling-out evidence)
-  3. Missing sensors (dead / unobservable channels)
-And ALL meaningful cross-sensor relationship states:
-  - abnormal_co_movement (both abnormal, overlapping windows)
-  - emergent_coupling (normally uncoupled pair moving together)
-  - broken_normal_coupling (normally coupled pair diverging)
-  - normal_coupling_preserved (normally coupled pair behaving normally)
+Design goals:
+- Extracts continuous, pattern-agnostic ML features (`ml_features`) with `NaN` preserved
+  for dead/missing sensors so XGBoost handles missingness natively.
+- Captures exact `0.2 s` sensor readings (`peak_value`, `peak_s`, `steady_value`) directly
+  from the raw `(3000, C)` run — never fabricated or replaced with 10-minute averages.
+- Preserves ALL detected anomaly event windows (`events`), not just first/last.
+- Analyzes ALL 45 live sensor pairs using pure math (`corr_full`, `corr_window`, `corr_shift`,
+  `corr_shift_z`, `overlap`, `spike_corr`) so unusual/unknown relationships are NEVER lost
+  even when they do not match a named shape word (`drift`, `step`, `bump`, `spike`).
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Any
-
 import warnings
 
 import numpy as np
@@ -23,6 +22,9 @@ import numpy as np
 from .signals import (
     CYCLE_S,
     CYCLES,
+    GAS_CHANNELS,
+    HZ,
+    SAMPLES_PER_CYCLE,
     STARTUP_END_CYCLE,
     STEADY_END_CYCLE,
     HealthyBaseline,
@@ -126,6 +128,72 @@ def _drift_stats(s: np.ndarray) -> tuple[float, float, float]:
     return total, max(0.0, r2), slope
 
 
+def _exact_peak_sample(
+    raw_col: np.ndarray,
+    peak_cycle: int,
+    cycle_target: float,
+    is_gas: bool,
+    direction_hint: float,
+) -> tuple[float, float]:
+    """Return exact observed finite `(value, timestamp_s)` from the raw 5 Hz sensor column.
+
+    Selects the real observed reading inside `peak_cycle` closest to the cycle's summarized
+    level (`cycle_target`), so `value` is always a literal dataset reading AND never confuses
+    a normal intra-cycle crest (e.g. Pressure 0.062 during a 0.042 average cycle) with the
+    actual shift magnitude.
+    """
+    a = peak_cycle * SAMPLES_PER_CYCLE
+    b = a + SAMPLES_PER_CYCLE
+    seg = raw_col[a:b]
+    fin_idx = np.where(np.isfinite(seg))[0]
+    if fin_idx.size == 0:
+        lo = max(0, (peak_cycle - 1) * SAMPLES_PER_CYCLE)
+        hi = min(len(raw_col), (peak_cycle + 2) * SAMPLES_PER_CYCLE)
+        adj = raw_col[lo:hi]
+        adj_idx = np.where(np.isfinite(adj))[0]
+        if adj_idx.size == 0:
+            return float("nan"), round(peak_cycle * CYCLE_S, 1)
+        rel = int(adj_idx[int(np.argmin(np.abs(adj[adj_idx] - cycle_target)))])
+        return float(adj[rel]), round((lo + rel) / HZ, 1)
+
+    vals = seg[fin_idx]
+    if is_gas:
+        on_thr = max(float(np.max(vals)) * 0.5, 1.0)
+        on_pos = np.where(vals >= on_thr)[0]
+        if on_pos.size > 0:
+            vals_use = vals[on_pos]
+            idx_use = fin_idx[on_pos]
+            pick = int(np.argmin(np.abs(vals_use - cycle_target)))
+            rel = int(idx_use[pick])
+            return float(seg[rel]), round((a + rel) / HZ, 1)
+
+    pick = int(np.argmin(np.abs(vals - cycle_target)))
+    rel = int(fin_idx[pick])
+    return float(seg[rel]), round((a + rel) / HZ, 1)
+
+
+def _exact_steady_sample(
+    raw_col: np.ndarray,
+    is_gas: bool,
+    healthy_ref: float,
+) -> float:
+    """Return an actual observed steady-state reading representative of a normal run."""
+    lo = STARTUP_END_CYCLE * SAMPLES_PER_CYCLE
+    hi = STEADY_END_CYCLE * SAMPLES_PER_CYCLE
+    seg = raw_col[lo:hi]
+    fin = seg[np.isfinite(seg)]
+    if fin.size == 0:
+        return float("nan")
+    if is_gas:
+        target = float(np.percentile(fin, 90))
+        # Stay close to observed "on" plateau values.
+        on_vals = fin[fin >= max(float(np.max(fin)) * 0.5, 1.0)]
+        if on_vals.size > 0:
+            return float(on_vals[int(np.argmin(np.abs(on_vals - target)))])
+    target = float(np.median(fin))
+    return float(fin[int(np.argmin(np.abs(fin - target)))])
+
+
 @dataclass
 class WaferAnalysis:
     """Complete deterministic telemetry analysis of a single wafer."""
@@ -138,12 +206,14 @@ class WaferAnalysis:
     abnormal_sensors: list[dict[str, Any]]
     normal_sensors: list[dict[str, Any]]
     missing_sensors: list[str]
-    relationships: list[dict[str, Any]]      # abnormal / shifted relationships
+    relationships: list[dict[str, Any]]      # pattern-agnostic unusual/shifted relationships
     preserved_normal_couplings: list[dict[str, Any]]
+    pair_lookup: dict[tuple[str, str], dict[str, Any]]  # ALL live pairs for SHAP-driven reporting
     unobservable_pairs_count: int
     multivariate_anomaly_score: float
     multivariate_anomaly_flag: bool
-    feature_vector: dict[str, float]         # flat deterministic feature dict for model
+    feature_vector: dict[str, float]         # linear v1 features (zero-filled dead)
+    ml_features: dict[str, float]            # pattern-agnostic continuous ML features (NaN-native)
 
 
 def analyze_wafer_telemetry(
@@ -164,26 +234,51 @@ def analyze_wafer_telemetry(
     z_res, delta = baseline.normalize(level, raw_level)
     z_steady = z_res[STARTUP_END_CYCLE:STEADY_END_CYCLE]   # (89, C)
     d_steady = delta[STARTUP_END_CYCLE:STEADY_END_CYCLE]   # (89, C)
+    n_steady = STEADY_END_CYCLE - STARTUP_END_CYCLE
 
-    anom_masks = np.zeros((STEADY_END_CYCLE - STARTUP_END_CYCLE, n_c), dtype=bool)
+    # Separate masks: `anom_masks` for descriptive events; `exc_masks` for pattern-agnostic overlap.
+    anom_masks = np.zeros((n_steady, n_c), dtype=bool)
+    exc_masks = np.zeros((n_steady, n_c), dtype=bool)
+    spike_residuals = np.full((n_steady, n_c), np.nan, dtype=np.float64)
+
     channel_records: list[dict[str, Any]] = []
     abnormal_sensors: list[dict[str, Any]] = []
     normal_sensors: list[dict[str, Any]] = []
     summary_vec = baseline.cov_mean.copy()
     feat: dict[str, float] = {}
+    ml_feat: dict[str, float] = {}
+    max_ch_z_overall = 0.0
+    n_high_z_ch = 0
 
     for j, ch in enumerate(channels):
         is_h = baseline.is_heater(j)
+        is_gas = ch in GAS_CHANNELS
         unit = "units" if is_h else "%"
+        base_steady_ref = float(np.nanmedian(baseline.raw_template[STARTUP_END_CYCLE:STEADY_END_CYCLE, j]))
+
         if dead_mask[j]:
             rec = {
                 "channel": ch,
                 "status": "missing",
                 "unit": unit,
                 "pattern": "unobservable",
+                "direction": "none",
+                "start_s": None,
+                "end_s": None,
+                "duration_s": 0.0,
+                "events": [],
+                "event_count": 0,
+                "baseline_value": round(base_steady_ref, 4),
+                "peak_value": None,
+                "peak_s": None,
+                "steady_value": None,
+                "peak_delta": None,
+                "max_abs_z": 0.0,
+                "envelope_ratio": 0.0,
                 "reason": "channel completely NaN",
             }
             channel_records.append(rec)
+            # Linear v1 features (zero-filled for legacy linear model)
             feat[f"ch_{ch}_is_missing"] = 1.0
             for k in (
                 "max_abs_z", "p95_abs_z", "mean_z", "std_z", "abs_drift_z", "drift_r2",
@@ -192,6 +287,15 @@ def analyze_wafer_telemetry(
                 "pat_spike", "pat_multi_spike",
             ):
                 feat[f"ch_{ch}_{k}"] = 0.0
+            # NaN-native continuous ML features for XGBoost (never pretends missing == 0!)
+            for k in (
+                "max_abs_z", "p95_abs_z", "p75_abs_z", "p50_abs_z", "mean_z", "signed_mean_z",
+                "std_z", "iqr_z", "abs_drift_z", "drift_r2", "step_z", "bump_z", "bump_3_z",
+                "max_spike_z", "p90_spike_z", "spike_count", "spike_count_hi",
+                "early_late_diff_z", "var_ratio", "peak_abs_delta", "max_cycle_jump_z",
+                "max_signed_z", "min_signed_z",
+            ):
+                ml_feat[f"ch_{ch}_{k}"] = float("nan")
             continue
 
         s = z_steady[:, j]
@@ -199,44 +303,54 @@ def analyze_wafer_telemetry(
         th = baseline.channel_thresholds[ch]
 
         spike_res = _local_baseline_residual(s)
+        spike_residuals[:, j] = spike_res
         signed_step, step_k, abs_step = _best_step(s)
         signed_bump, bump_k, abs_bump = _best_bump(s, width=6)
+        _, _, abs_bump_3 = _best_bump(s, width=3)
         drift_total, drift_r2, _ = _drift_stats(s)
         abs_drift = abs(drift_total)
 
         max_abs_z = float(np.nanmax(np.abs(z_res[:STEADY_END_CYCLE, j] if is_h else s)))
         p95_abs_z = float(np.nanpercentile(np.abs(s), 95))
-        mean_z = float(np.nanmean(s))
+        p75_abs_z = float(np.nanpercentile(np.abs(s), 75))
+        p50_abs_z = float(np.nanpercentile(np.abs(s), 50))
+        signed_mean_z = float(np.nanmean(s))
+        mean_z = abs(signed_mean_z)
         std_z = float(np.nanstd(s))
+        iqr_z = float(np.nanpercentile(s, 75) - np.nanpercentile(s, 25))
         max_spike_z = float(np.nanmax(np.abs(spike_res)))
+        p90_spike_z = float(np.nanpercentile(np.abs(spike_res), 90))
+        max_signed_z = float(np.nanmax(s))
+        min_signed_z = float(np.nanmin(s))
+        early_late_diff_z = abs(float(np.nanmedian(s[-10:]) - np.nanmedian(s[:10])))
+        cyc_diff = np.abs(np.diff(s))
+        max_cycle_jump_z = float(np.nanmax(cyc_diff)) if cyc_diff.size else 0.0
+        var_ratio = float(std_z / 1.0)  # s is already standardized against healthy sigma
         summary_vec[j] = p95_abs_z
+        max_ch_z_overall = max(max_ch_z_overall, max_abs_z)
+        if max_abs_z > max(3.5, th["max_abs_z"] * 0.9):
+            n_high_z_ch += 1
 
-        # Per-cycle anomaly mask combining absolute deviation and local spike residual.
-        # Floor of 2.6 prevents tiny noisy single-cycle jitters from lighting up normal channels.
-        abs_gate = max(2.8, min(th["max_abs_z"] * 0.85, 6.0))
-        spk_gate = max(2.6, min(th["max_spike_z"] * 0.85, 5.5))
-        # Also detect sustained within-wafer step shifts relative to wafer's own early steady state.
-        early_ref = float(np.nanmedian(s[:8]))
-        s_shifted = s - early_ref
-        self_mask = np.abs(s_shifted) > max(2.5, abs_step * 0.55 if abs_step > th["step_z"] else 999.0)
-        mask = (np.abs(s) > abs_gate) | (np.abs(spike_res) > spk_gate) | self_mask
+        # Pattern-agnostic excursion mask (used for overlap/correlation math across ANY shape).
+        exc_masks[:, j] = (np.abs(s) > 2.5) | (np.abs(spike_res) > 2.5)
 
         # Spike burst runs using local residual (cleanest for short 6-12 s transients).
+        spk_gate = max(2.6, min(th["max_spike_z"] * 0.85, 5.5))
         burst_gate = max(2.3, min(th["max_spike_z"] * 0.72, 4.5))
         burst_mask = np.abs(spike_res) > burst_gate
-        # Merge bursts separated by <= 1 cycle (6 s) so one spike isn't double-counted.
         merged_mask = burst_mask.copy()
         for t in range(1, len(merged_mask) - 1):
             if burst_mask[t - 1] and burst_mask[t + 1]:
                 merged_mask[t] = True
         burst_runs = _contiguous_runs(merged_mask)
-        # Filter out trivial 1-cycle bumps unless strong.
         strong_bursts = [
             (a, b) for a, b in burst_runs
             if float(np.nanmax(np.abs(spike_res[a : b + 1]))) >= max(2.8, spk_gate * 0.9)
             or (b - a + 1) >= 2
         ]
-        # Note: treat a single global excursion only when it clearly exceeds train envelope.
+        # Softer burst count (continuous ML cue, helps separate repeated faint spikes vs single blip).
+        hi_bursts = _contiguous_runs(np.abs(spike_res) > max(2.0, burst_gate * 0.7))
+
         anom_ratios = {
             "max_abs": max_abs_z / max(th["max_abs_z"], 1e-6),
             "spike": max_spike_z / max(th["max_spike_z"], 1e-6),
@@ -246,10 +360,13 @@ def analyze_wafer_telemetry(
         }
         top_trigger = max(anom_ratios, key=anom_ratios.get)
         top_ratio = anom_ratios[top_trigger]
-        # Require exceeding the 99th-percentile healthy envelope (avoids multi-channel FWER blowup).
         is_abnormal = bool(top_ratio >= 1.15)
 
-        # Infer dominant temporal shape.
+        # Descriptive shape labeling + FULL list of event windows.
+        events: list[dict[str, float]] = []
+        peak_rel_cyc = int(np.nanargmax(np.abs(s)))
+        dir_hint = float(s[peak_rel_cyc])
+
         if not is_abnormal:
             pattern = "none"
             start_s = None
@@ -259,15 +376,12 @@ def analyze_wafer_telemetry(
             peak_delta = 0.0
             anom_masks[:, j] = False
         else:
-            # Check strong smooth drift FIRST so quantization steps on ramps (e.g. 0.1 heater units)
-            # are not mislabeled as `multi_spike`.
             if (
                 abs_drift >= th["abs_drift_z"] * 0.95
                 and drift_r2 >= 0.60
                 and (is_h or anom_ratios["drift"] >= anom_ratios["spike"] * 0.85)
             ):
                 pattern = "drift"
-                # Estimate onset where cumulative deviation first clears 20% of final drift.
                 trend_sign = 1.0 if drift_total >= 0 else -1.0
                 prog = (s - float(np.nanmedian(s[:8]))) * trend_sign
                 thr = max(1.0, abs_drift * 0.20)
@@ -278,6 +392,9 @@ def analyze_wafer_telemetry(
                 duration_s = end_s - start_s
                 direction = "up" if drift_total >= 0 else "down"
                 anom_masks[a:, j] = True
+                events = [{"start_s": round(start_s, 1), "end_s": round(end_s, 1)}]
+                peak_rel_cyc = a + int(np.nanargmax(s[a:] * trend_sign))
+                dir_hint = trend_sign
                 peak_delta = float(np.nanmedian(ds[-10:]) - np.nanmedian(ds[:10]))
             elif (
                 is_h
@@ -285,7 +402,6 @@ def analyze_wafer_telemetry(
                 and abs_bump >= th["bump_z"] * 0.95
             ):
                 pattern = "bump"
-                # Expand bump window around bump_k while elevated.
                 bsign = 1.0 if signed_bump >= 0 else -1.0
                 rest_med = float(np.nanmedian(np.concatenate([s[:bump_k], s[bump_k + 6 :]])))
                 elevated = ((s - rest_med) * bsign) >= max(0.8, abs_bump * 0.35)
@@ -297,29 +413,38 @@ def analyze_wafer_telemetry(
                 duration_s = end_s - start_s
                 direction = "up" if signed_bump >= 0 else "down"
                 anom_masks[a : b + 1, j] = True
+                events = [{"start_s": round(start_s, 1), "end_s": round(end_s, 1)}]
+                peak_rel_cyc = a + int(np.nanargmax(np.abs(s[a : b + 1] - rest_med)))
+                dir_hint = bsign
                 peak_delta = float(np.nanmax(np.abs(ds[a : b + 1] - rest_med * baseline.steady_scale[j])))
-                if ds[a + int(np.nanargmax(np.abs(s[a : b + 1] - rest_med)))] - rest_med < 0:
+                if ds[peak_rel_cyc] - rest_med < 0:
                     peak_delta = -abs(peak_delta)
             elif len(strong_bursts) >= 2 and anom_ratios["spike"] >= 0.85:
                 pattern = "multi_spike"
-                first_a, first_b = strong_bursts[0]
-                last_a, last_b = strong_bursts[-1]
-                start_s = (STARTUP_END_CYCLE + first_a) * CYCLE_S
-                end_s = (STARTUP_END_CYCLE + last_b + 1) * CYCLE_S
+                events = [
+                    {
+                        "start_s": round((STARTUP_END_CYCLE + a) * CYCLE_S, 1),
+                        "end_s": round((STARTUP_END_CYCLE + b + 1) * CYCLE_S, 1),
+                    }
+                    for a, b in strong_bursts
+                ]
+                start_s = events[0]["start_s"]
+                end_s = events[-1]["end_s"]
                 duration_s = sum((b - a + 1) for a, b in strong_bursts) * CYCLE_S
-                signs = [np.sign(spike_res[a : b + 1][np.argmax(np.abs(spike_res[a : b + 1]))])
-                         for a, b in strong_bursts]
+                signs = [
+                    np.sign(spike_res[a : b + 1][np.argmax(np.abs(spike_res[a : b + 1]))])
+                    for a, b in strong_bursts
+                ]
                 direction = "mixed" if len(set(signs)) > 1 else ("up" if signs[0] > 0 else "down")
-                burst_mask_all = np.zeros_like(mask)
                 for a, b in strong_bursts:
-                    burst_mask_all[a : b + 1] = True
-                anom_masks[:, j] = burst_mask_all
-                peak_idx = int(np.nanargmax(np.abs(spike_res)))
-                peak_delta = float(ds[peak_idx]) - float(np.nanmedian(ds))
+                    anom_masks[a : b + 1, j] = True
+                peak_rel_cyc = int(np.nanargmax(np.abs(spike_res)))
+                dir_hint = float(spike_res[peak_rel_cyc])
+                peak_delta = float(ds[peak_rel_cyc]) - float(np.nanmedian(ds))
             elif (
                 anom_ratios["step"] >= anom_ratios["spike"] * 0.85
                 and abs_step >= th["step_z"] * 0.95
-                and (len(strong_bursts) == 0 or (STEADY_END_CYCLE - STARTUP_END_CYCLE - step_k) >= 6)
+                and (len(strong_bursts) == 0 or (n_steady - step_k) >= 6)
             ):
                 pattern = "step"
                 start_s = (STARTUP_END_CYCLE + step_k) * CYCLE_S
@@ -327,6 +452,10 @@ def analyze_wafer_telemetry(
                 duration_s = end_s - start_s
                 direction = "up" if signed_step >= 0 else "down"
                 anom_masks[step_k:, j] = True
+                events = [{"start_s": round(start_s, 1), "end_s": round(end_s, 1)}]
+                ssign = 1.0 if signed_step >= 0 else -1.0
+                peak_rel_cyc = step_k + int(np.nanargmax(s[step_k:] * ssign))
+                dir_hint = ssign
                 peak_delta = float(np.nanmedian(ds[step_k:]) - np.nanmedian(ds[:step_k]))
             elif len(strong_bursts) == 1:
                 pattern = "spike"
@@ -338,7 +467,10 @@ def analyze_wafer_telemetry(
                 pk_rel = int(np.nanargmax(np.abs(seg_sp)))
                 direction = "up" if seg_sp[pk_rel] >= 0 else "down"
                 anom_masks[a : b + 1, j] = True
-                peak_delta = float(ds[a + pk_rel] - np.nanmedian(ds))
+                events = [{"start_s": round(start_s, 1), "end_s": round(end_s, 1)}]
+                peak_rel_cyc = a + pk_rel
+                dir_hint = float(seg_sp[pk_rel])
+                peak_delta = float(ds[peak_rel_cyc] - np.nanmedian(ds))
             elif anom_ratios["bump"] >= 0.95:
                 pattern = "bump"
                 a, b = bump_k, min(len(s) - 1, bump_k + 5)
@@ -347,18 +479,30 @@ def analyze_wafer_telemetry(
                 duration_s = end_s - start_s
                 direction = "up" if signed_bump >= 0 else "down"
                 anom_masks[a : b + 1, j] = True
+                events = [{"start_s": round(start_s, 1), "end_s": round(end_s, 1)}]
+                peak_rel_cyc = a + int(np.nanargmax(np.abs(s[a : b + 1])))
+                dir_hint = float(signed_bump)
                 peak_delta = float(np.nanmean(ds[a : b + 1]) - np.nanmedian(ds))
             else:
-                pattern = "spike"
+                pattern = "deviation"  # honest pattern-agnostic fallback!
                 pk = int(np.nanargmax(np.abs(s)))
                 start_s = (STARTUP_END_CYCLE + pk) * CYCLE_S
                 end_s = start_s + CYCLE_S
                 duration_s = CYCLE_S
                 direction = "up" if s[pk] >= 0 else "down"
                 anom_masks[pk, j] = True
+                events = [{"start_s": round(start_s, 1), "end_s": round(end_s, 1)}]
+                peak_rel_cyc = pk
+                dir_hint = float(s[pk])
                 peak_delta = float(ds[pk])
 
-        # Fallback: compute a clean delta summary even for normal channels (for ruling-out text).
+        # Exact 0.2 s sensor readings directly from the raw (3000, C) array, matched to cycle level.
+        peak_abs_cyc = STARTUP_END_CYCLE + peak_rel_cyc
+        peak_cycle_ref = float(baseline.raw_template[peak_abs_cyc, j])
+        peak_cycle_target = float(raw_level[peak_abs_cyc, j]) if np.isfinite(raw_level[peak_abs_cyc, j]) else peak_cycle_ref
+        peak_val, peak_s = _exact_peak_sample(run[:, j], peak_abs_cyc, peak_cycle_target, is_gas, dir_hint)
+        steady_val = _exact_steady_sample(run[:, j], is_gas, base_steady_ref)
+
         nominal_delta = float(np.nanmedian(ds[-10:]) - np.nanmedian(ds[:10])) if np.isfinite(ds).any() else 0.0
         rec = {
             "channel": ch,
@@ -369,7 +513,12 @@ def analyze_wafer_telemetry(
             "start_s": round(float(start_s), 1) if start_s is not None else None,
             "end_s": round(float(end_s), 1) if end_s is not None else None,
             "duration_s": round(float(duration_s), 1),
-            "event_count": len(strong_bursts) if is_abnormal and "spike" in pattern else (1 if is_abnormal else 0),
+            "events": events,
+            "event_count": len(events),
+            "baseline_value": round(peak_cycle_ref if is_abnormal else base_steady_ref, 4),
+            "peak_value": round(peak_val, 4) if np.isfinite(peak_val) else None,
+            "peak_s": round(peak_s, 1),
+            "steady_value": round(steady_val, 4) if np.isfinite(steady_val) else None,
             "peak_delta": round(float(peak_delta if is_abnormal else nominal_delta), 3),
             "max_abs_z": round(max_abs_z, 2),
             "max_spike_z": round(max_spike_z, 2),
@@ -396,11 +545,11 @@ def analyze_wafer_telemetry(
                 }
             )
 
-        # Populate flat feature dict for interpretable model.
+        # Legacy v1 linear features (kept for fair head-to-head benchmarking).
         feat[f"ch_{ch}_is_missing"] = 0.0
         feat[f"ch_{ch}_max_abs_z"] = max_abs_z
         feat[f"ch_{ch}_p95_abs_z"] = p95_abs_z
-        feat[f"ch_{ch}_mean_z"] = abs(mean_z)
+        feat[f"ch_{ch}_mean_z"] = mean_z
         feat[f"ch_{ch}_std_z"] = std_z
         feat[f"ch_{ch}_abs_drift_z"] = abs_drift
         feat[f"ch_{ch}_drift_r2"] = drift_r2
@@ -417,6 +566,31 @@ def analyze_wafer_telemetry(
         feat[f"ch_{ch}_pat_spike"] = 1.0 if pattern == "spike" else 0.0
         feat[f"ch_{ch}_pat_multi_spike"] = 1.0 if pattern == "multi_spike" else 0.0
 
+        # Pattern-agnostic continuous ML features (NO hard-coded is_abnormal / pat_* flags!).
+        ml_feat[f"ch_{ch}_max_abs_z"] = max_abs_z
+        ml_feat[f"ch_{ch}_p95_abs_z"] = p95_abs_z
+        ml_feat[f"ch_{ch}_p75_abs_z"] = p75_abs_z
+        ml_feat[f"ch_{ch}_p50_abs_z"] = p50_abs_z
+        ml_feat[f"ch_{ch}_mean_z"] = mean_z
+        ml_feat[f"ch_{ch}_signed_mean_z"] = signed_mean_z
+        ml_feat[f"ch_{ch}_std_z"] = std_z
+        ml_feat[f"ch_{ch}_iqr_z"] = iqr_z
+        ml_feat[f"ch_{ch}_abs_drift_z"] = abs_drift
+        ml_feat[f"ch_{ch}_drift_r2"] = drift_r2
+        ml_feat[f"ch_{ch}_step_z"] = abs_step
+        ml_feat[f"ch_{ch}_bump_z"] = abs_bump
+        ml_feat[f"ch_{ch}_bump_3_z"] = abs_bump_3
+        ml_feat[f"ch_{ch}_max_spike_z"] = max_spike_z
+        ml_feat[f"ch_{ch}_p90_spike_z"] = p90_spike_z
+        ml_feat[f"ch_{ch}_spike_count"] = float(len(strong_bursts))
+        ml_feat[f"ch_{ch}_spike_count_hi"] = float(len(hi_bursts))
+        ml_feat[f"ch_{ch}_early_late_diff_z"] = early_late_diff_z
+        ml_feat[f"ch_{ch}_var_ratio"] = var_ratio
+        ml_feat[f"ch_{ch}_peak_abs_delta"] = abs(peak_delta if is_abnormal else nominal_delta)
+        ml_feat[f"ch_{ch}_max_cycle_jump_z"] = max_cycle_jump_z
+        ml_feat[f"ch_{ch}_max_signed_z"] = max_signed_z
+        ml_feat[f"ch_{ch}_min_signed_z"] = min_signed_z
+
     # Multivariate Mahalanobis anomaly score (catches joint subtle departures).
     diff = np.nan_to_num(summary_vec - baseline.cov_mean, nan=0.0)
     mahal = float(np.sqrt(max(float(diff @ baseline.cov_inv @ diff), 0.0)))
@@ -424,9 +598,14 @@ def analyze_wafer_telemetry(
     feat["global_abnormal_count"] = float(len(abnormal_sensors))
     feat["global_missing_count"] = float(int(dead_mask.sum()))
 
-    # Cross-sensor relationship analysis across all live pairs.
+    ml_feat["global_mahal_score"] = mahal
+    ml_feat["global_max_ch_z"] = max_ch_z_overall
+    ml_feat["global_n_high_z_channels"] = float(n_high_z_ch)
+
+    # Pattern-agnostic cross-sensor relationship analysis across ALL 45 live pairs.
     relationships: list[dict[str, Any]] = []
     preserved_normal: list[dict[str, Any]] = []
+    pair_lookup: dict[tuple[str, str], dict[str, Any]] = {}
     unobservable_pairs = 0
     rec_by_ch = {r["channel"]: r for r in channel_records}
 
@@ -438,6 +617,8 @@ def analyze_wafer_telemetry(
                 feat[f"pair_{ci}__{cj}_corr_shift"] = 0.0
                 feat[f"pair_{ci}__{cj}_overlap"] = 0.0
                 feat[f"pair_{ci}__{cj}_co_anom"] = 0.0
+                for pk in ("corr_full", "corr_shift", "corr_shift_signed", "corr_shift_z", "overlap", "spike_corr"):
+                    ml_feat[f"pair_{ci}__{cj}_{pk}"] = float("nan")
                 continue
 
             ri, rj = rec_by_ch[ci], rec_by_ch[cj]
@@ -447,96 +628,103 @@ def analyze_wafer_telemetry(
             corr_full = _safe_pair_corr(z_steady[:, i], z_steady[:, j])
             if np.isnan(corr_full):
                 corr_full = 0.0
+            spike_corr = _safe_pair_corr(spike_residuals[:, i], spike_residuals[:, j])
+            if np.isnan(spike_corr):
+                spike_corr = 0.0
+
             h_mean = float(baseline.healthy_corr_mean[i, j])
             h_std = float(baseline.healthy_corr_std[i, j])
 
-            union_mask = anom_masks[:, i] | anom_masks[:, j]
-            inter_mask = anom_masks[:, i] & anom_masks[:, j]
-            overlap = float(inter_mask.sum() / union_mask.sum()) if union_mask.any() else 0.0
+            # Prefer descriptive anomaly overlap when both flagged; otherwise pattern-agnostic excursion overlap!
+            anom_union = anom_masks[:, i] | anom_masks[:, j]
+            anom_inter = anom_masks[:, i] & anom_masks[:, j]
+            anom_overlap = float(anom_inter.sum() / anom_union.sum()) if anom_union.any() else 0.0
 
-            # Compute anomaly-window correlation when there is an active anomaly window.
+            exc_union = exc_masks[:, i] | exc_masks[:, j]
+            exc_inter = exc_masks[:, i] & exc_masks[:, j]
+            exc_overlap = float(exc_inter.sum() / exc_union.sum()) if exc_union.any() else 0.0
+
+            active_union = anom_union if anom_union.any() else exc_union
             corr_win = corr_full
-            if union_mask.sum() >= 6:
-                # Pad window slightly for context so short spikes have variance.
-                pad = union_mask.copy()
-                for t in np.where(union_mask)[0]:
+            if active_union.sum() >= 6:
+                pad = active_union.copy()
+                for t in np.where(active_union)[0]:
                     pad[max(0, t - 2) : min(len(pad), t + 3)] = True
                 cw = _safe_pair_corr(z_steady[pad, i], z_steady[pad, j])
                 if not np.isnan(cw):
                     corr_win = cw
 
-            corr_shift = corr_full - h_mean
-            corr_shift_z = abs(corr_shift) / h_std
+            corr_shift_full = corr_full - h_mean
+            corr_shift_win = corr_win - h_mean
+            effective_shift = corr_shift_win if (ai or aj) else corr_shift_full
+            corr_shift_z = abs(effective_shift) / h_std
             normally_coupled = abs(h_mean) >= 0.30
+            overlap_use = anom_overlap if (ai and aj) else exc_overlap
 
-            # Pair features for interpretable model (focused on informative shift & overlap).
-            feat[f"pair_{ci}__{cj}_corr_shift"] = abs(corr_win - h_mean) if (ai or aj) else abs(corr_shift)
-            feat[f"pair_{ci}__{cj}_overlap"] = overlap
+            # Legacy v1 pair features
+            feat[f"pair_{ci}__{cj}_corr_shift"] = abs(effective_shift)
+            feat[f"pair_{ci}__{cj}_overlap"] = anom_overlap
             feat[f"pair_{ci}__{cj}_co_anom"] = 1.0 if (ai and aj) else 0.0
 
-            if ai and aj and (overlap >= 0.25 or abs(corr_win) >= 0.50):
-                relationships.append(
-                    {
-                        "pair": [ci, cj],
-                        "relation_state": "abnormal_co_movement",
-                        "wafer_corr_full": round(corr_full, 3),
-                        "wafer_corr_window": round(corr_win, 3),
-                        "healthy_corr_mean": round(h_mean, 3),
-                        "corr_shift": round(corr_win - h_mean, 3),
-                        "temporal_overlap": round(overlap, 3),
-                        "note": (
-                            f"both abnormal ({ri['pattern']} & {rj['pattern']}) "
-                            f"with {int(round(overlap * 100))}% interval overlap"
-                        ),
-                    }
-                )
-            elif (ai or aj) and normally_coupled and abs(corr_win - h_mean) >= 0.45:
-                relationships.append(
-                    {
-                        "pair": [ci, cj],
-                        "relation_state": "broken_normal_coupling",
-                        "wafer_corr_full": round(corr_full, 3),
-                        "wafer_corr_window": round(corr_win, 3),
-                        "healthy_corr_mean": round(h_mean, 3),
-                        "corr_shift": round(corr_win - h_mean, 3),
-                        "temporal_overlap": round(overlap, 3),
-                        "note": (
-                            f"normally coupled (healthy r={h_mean:+.2f}) but diverged "
-                            f"(window r={corr_win:+.2f}) during anomaly"
-                        ),
-                    }
-                )
-            elif not normally_coupled and abs(corr_full) >= 0.70 and corr_shift_z >= 2.8:
-                relationships.append(
-                    {
-                        "pair": [ci, cj],
-                        "relation_state": "emergent_coupling",
-                        "wafer_corr_full": round(corr_full, 3),
-                        "wafer_corr_window": round(corr_win, 3),
-                        "healthy_corr_mean": round(h_mean, 3),
-                        "corr_shift": round(corr_shift, 3),
-                        "temporal_overlap": round(overlap, 3),
-                        "note": (
-                            f"normally weak coupling (healthy r={h_mean:+.2f}) shifted strongly "
-                            f"(wafer r={corr_full:+.2f})"
-                        ),
-                    }
-                )
-            elif normally_coupled and not ai and not aj and abs(corr_shift) < 0.35:
-                preserved_normal.append(
-                    {
-                        "pair": [ci, cj],
-                        "relation_state": "normal_coupling_preserved",
-                        "wafer_corr_full": round(corr_full, 3),
-                        "healthy_corr_mean": round(h_mean, 3),
-                    }
-                )
+            # Pattern-agnostic continuous ML pair features (NEVER gated by shape words!)
+            ml_feat[f"pair_{ci}__{cj}_corr_full"] = corr_full
+            ml_feat[f"pair_{ci}__{cj}_corr_shift"] = abs(effective_shift)
+            ml_feat[f"pair_{ci}__{cj}_corr_shift_signed"] = effective_shift
+            ml_feat[f"pair_{ci}__{cj}_corr_shift_z"] = corr_shift_z
+            ml_feat[f"pair_{ci}__{cj}_overlap"] = overlap_use
+            ml_feat[f"pair_{ci}__{cj}_spike_corr"] = spike_corr
 
-    # Sort relationships so most meaningful shifts appear first.
+            # Classify pair state (pattern-agnostic fallback catches ANY unknown/diverging relation!).
+            if ai and aj and (anom_overlap >= 0.25 or abs(corr_win) >= 0.50):
+                rel_state = "abnormal_co_movement"
+                note = f"both abnormal ({ri['pattern']} & {rj['pattern']}) with {int(round(anom_overlap * 100))}% overlap"
+            elif (ai or aj) and normally_coupled and abs(corr_win - h_mean) >= 0.45:
+                rel_state = "broken_normal_coupling"
+                note = f"normally coupled (healthy r={h_mean:+.2f}) but diverged (window r={corr_win:+.2f})"
+            elif not normally_coupled and abs(corr_full) >= 0.70 and corr_shift_z >= 2.8:
+                rel_state = "emergent_coupling"
+                note = f"normally weak link (healthy r={h_mean:+.2f}) shifted strongly (r={corr_full:+.2f})"
+            elif abs(effective_shift) >= 0.45 and corr_shift_z >= 2.8:
+                rel_state = "shifted_relationship"
+                note = f"relationship shifted (healthy r={h_mean:+.2f} -> r={corr_win:+.2f})"
+            elif normally_coupled and not ai and not aj and abs(corr_shift_full) < 0.35:
+                rel_state = "normal_coupling_preserved"
+                note = f"remained coupled (r={corr_full:+.2f}, healthy {h_mean:+.2f})"
+            else:
+                rel_state = "nominal"
+                note = f"healthy corr {h_mean:+.2f}, wafer corr {corr_full:+.2f}"
+
+            entry = {
+                "pair": [ci, cj],
+                "relation_state": rel_state,
+                "wafer_corr_full": round(corr_full, 3),
+                "wafer_corr_window": round(corr_win, 3),
+                "healthy_corr_mean": round(h_mean, 3),
+                "corr_shift": round(effective_shift, 3),
+                "corr_shift_z": round(corr_shift_z, 2),
+                "temporal_overlap": round(overlap_use, 3),
+                "spike_corr": round(spike_corr, 3),
+                "pattern_i": ri["pattern"],
+                "pattern_j": rj["pattern"],
+                "note": note,
+            }
+            pair_lookup[(ci, cj)] = entry
+
+            if rel_state in (
+                "abnormal_co_movement",
+                "broken_normal_coupling",
+                "emergent_coupling",
+                "shifted_relationship",
+            ):
+                relationships.append(entry)
+            elif rel_state == "normal_coupling_preserved":
+                preserved_normal.append(entry)
+
     state_prio = {
         "abnormal_co_movement": 0,
         "broken_normal_coupling": 1,
         "emergent_coupling": 2,
+        "shifted_relationship": 3,
     }
     relationships.sort(
         key=lambda r: (
@@ -557,8 +745,10 @@ def analyze_wafer_telemetry(
         missing_sensors=miss["missing_channels"],
         relationships=relationships,
         preserved_normal_couplings=preserved_normal,
+        pair_lookup=pair_lookup,
         unobservable_pairs_count=unobservable_pairs,
         multivariate_anomaly_score=round(mahal, 3),
         multivariate_anomaly_flag=bool(mahal > baseline.mahal_threshold),
         feature_vector=feat,
+        ml_features=ml_feat,
     )

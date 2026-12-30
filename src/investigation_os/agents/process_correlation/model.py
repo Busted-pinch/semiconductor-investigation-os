@@ -264,12 +264,53 @@ class InterpretableAttributionModel:
             {"label": self.target_groups[i], "confidence": round(float(probs[i]), 4)}
             for i in order
         ]
+        # Roll exact linear contributions up to parameters & pairs for AttributionProtocol parity.
+        from .xgb_model import _parse_feature_owner
+
+        param_pos: dict[str, float] = {}
+        param_abs: dict[str, float] = {}
+        param_feats: dict[str, list[tuple[float, str]]] = {}
+        pair_scores: dict[tuple[str, str], float] = {}
+        for i, fname in enumerate(self.feature_names):
+            sv = float(contrib_top[i])
+            owners, role = _parse_feature_owner(fname)
+            if len(owners) == 1:
+                ch = owners[0]
+                param_pos[ch] = param_pos.get(ch, 0.0) + max(0.0, sv)
+                param_abs[ch] = param_abs.get(ch, 0.0) + abs(sv)
+                param_feats.setdefault(ch, []).append((abs(sv), role))
+            elif len(owners) == 2:
+                a, b = owners
+                pair_scores[(a, b)] = pair_scores.get((a, b), 0.0) + max(0.0, sv)
+                for ch, other in ((a, b), (b, a)):
+                    param_pos[ch] = param_pos.get(ch, 0.0) + 0.5 * max(0.0, sv)
+                    param_abs[ch] = param_abs.get(ch, 0.0) + 0.5 * abs(sv)
+                    param_feats.setdefault(ch, []).append((0.5 * abs(sv), f"pair:{other}:{role}"))
+
+        denom = max(param_pos.values()) if (top_label != NO_ETCH_GROUP and param_pos) else (max(param_abs.values()) if param_abs else 0.0)
+        param_model_scores = {
+            ch: round(float((param_pos[ch] if top_label != NO_ETCH_GROUP else param_abs[ch]) / denom), 4) if denom > 1e-6 else 0.0
+            for ch in param_abs
+        }
+        param_top_roles = {
+            ch: [r for m, r in sorted(fl, key=lambda t: -t[0])[:3] if m > 0.02]
+            for ch, fl in param_feats.items()
+        }
+        pair_shap_scores = {
+            f"{a}__{b}": round(float(sc), 4)
+            for (a, b), sc in sorted(pair_scores.items(), key=lambda kv: -kv[1])[:10]
+            if sc > 0.05
+        }
+
         out: dict[str, Any] = {
             "top_hypothesis": top_label,
             "top_confidence": round(float(probs[top_idx]), 4),
             "ranked_hypotheses": hypotheses,
             "supporting_drivers": supporting,
             "opposing_drivers": opposing,
+            "parameter_model_scores": param_model_scores,
+            "parameter_top_roles": param_top_roles,
+            "pair_shap_scores": pair_shap_scores,
             "attribution_method": "exact_centered_log_odds_l2_softmax",
         }
         if top_label == NO_ETCH_GROUP:
