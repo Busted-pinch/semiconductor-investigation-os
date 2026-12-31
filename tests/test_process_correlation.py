@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -19,7 +20,10 @@ from investigation_os.agents.process_correlation import (
     to_kg_triples,
     to_networkx_graph,
 )
-from investigation_os.agents.process_correlation.evidence import translate_evidence_with_llm
+from investigation_os.agents.process_correlation.evidence import (
+    _format_role_phrase,
+    translate_evidence_with_llm,
+)
 from investigation_os.paths import PC_ARTIFACTS_DIR, PC_EXPORTS_DIR, SYNTHETIC_DIR
 
 
@@ -102,6 +106,76 @@ class TestProcessCorrelationAgent(unittest.TestCase):
         ev = self.agent.analyze_wafer(self.sensors[0], wafer_id=self.wafer_ids[0])
         with self.assertRaises(ValueError):
             translate_evidence_with_llm(ev, llm_client=None)
+
+    def test_role_phrase_deduplication_and_normal_wording(self) -> None:
+        # Scalar synonyms deduplicate cleanly.
+        self.assertEqual(
+            _format_role_phrase(["mean_z", "signed_mean_z", "max_abs_z"], is_normal=False),
+            "average shift, peak deviation",
+        )
+        # Repeated pair metric groups cleanly without duplicating the verb phrase.
+        self.assertEqual(
+            _format_role_phrase(["pair:PlatenDcBias:spike_corr", "pair:Gas4Flow:spike_corr"], is_normal=False),
+            "synchronized spikes with PlatenDcBias and Gas4Flow",
+        )
+        # Normal sensors never mention "synchronized spikes".
+        normal_txt = _format_role_phrase(
+            ["pair:PlatenDcBias:spike_corr", "pair:Gas4Flow:spike_corr"], is_normal=True
+        )
+        self.assertNotIn("synchronized spikes", normal_txt)
+        self.assertIn("linked short-term variation with PlatenDcBias and Gas4Flow", normal_txt)
+
+    def test_exports_text_and_numeric_consistency(self) -> None:
+        export_files = sorted(PC_EXPORTS_DIR.glob("*_evidence.jsonl"))
+        self.assertTrue(export_files)
+        abn_re = re.compile(
+            r"Normal ~([-\d.]+) -> (?:peak|cycle avg) ([-\d.]+) \((([+-][\d.]+|0\.00)(?:%| units)(?: level shift)?)"
+        )
+        norm_re = re.compile(
+            r"Remained near baseline ~([-\d.]+) \((?:typical|cycle avg) ([-\d.]+)(?:; nearest sample [-\d.]+)?\)"
+        )
+        dup_phrases = (
+            "synchronized spikes",
+            "linked short-term variation",
+            "changed sensor link",
+            "average shift",
+        )
+
+        for path in export_files:
+            with path.open(encoding="utf-8") as fh:
+                for line_no, line in enumerate(fh, start=1):
+                    ev = json.loads(line)
+                    wid = ev["wafer_id"]
+                    for item in ev["ranking_list"]:
+                        reasoning = item["reasoning"]
+                        evidence = item["evidence"]
+                        ctx = f"{path.name}:{line_no} {wid} {item['parameter']}"
+
+                        # No duplicated role phrases inside one reasoning sentence.
+                        for phrase in dup_phrases:
+                            self.assertLessEqual(reasoning.count(phrase), 1, msg=f"Duplicate '{phrase}' at {ctx}: {reasoning}")
+
+                        # Normal sensors must not use alarmist spike wording.
+                        if reasoning.startswith(("Within normal envelope", "Stayed within normal range")):
+                            self.assertNotIn("synchronized spikes", reasoning, msg=f"Alarmist normal wording at {ctx}: {reasoning}")
+                            m = norm_re.search(evidence)
+                            if m:
+                                base_v, typ_v = float(m.group(1)), float(m.group(2))
+                                if item["parameter"] == "PlatenDcBias" and abs(base_v) > 0.5:
+                                    self.assertNotEqual(typ_v, 0.0, msg=f"Trough 0.0 mismatch at {ctx}: {evidence}")
+                                if abs(base_v) >= 1.0:
+                                    rel = abs(typ_v - base_v) / abs(base_v)
+                                    self.assertLess(rel, 0.45, msg=f"Normal baseline/typical mismatch ({rel:.2%}) at {ctx}: {evidence}")
+
+                        # Abnormal sensors: direction word must agree with displayed delta sign; no +/-0.00.
+                        m = abn_re.search(evidence)
+                        if m:
+                            delta_str = m.group(4)
+                            self.assertNotIn(delta_str, ("+0.00", "-0.00"), msg=f"Zero rounded delta at {ctx}: {evidence}")
+                            if delta_str.startswith("+"):
+                                self.assertNotIn("downward ", reasoning, msg=f"Direction mismatch at {ctx}: {reasoning} | {evidence}")
+                            elif delta_str.startswith("-"):
+                                self.assertNotIn("upward ", reasoning, msg=f"Direction mismatch at {ctx}: {reasoning} | {evidence}")
 
     def test_exports_use_lean_schema_without_narrative(self) -> None:
         sample_export = PC_EXPORTS_DIR / "sample50_evidence.jsonl"

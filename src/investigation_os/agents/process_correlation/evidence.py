@@ -66,6 +66,13 @@ _ROLE_WORDS: dict[str, str] = {
     "overlap": "overlapping timing",
 }
 
+_ROLE_WORDS_NORMAL: dict[str, str] = {
+    "spike_corr": "linked short-term variation",
+    "max_spike_z": "minor fluctuation",
+    "p90_spike_z": "minor fluctuations",
+    "spike_count": "minor fluctuations",
+}
+
 LLM_RESPONSE_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
@@ -141,21 +148,78 @@ def _fmt_num(val: float | None, decimals: int = 4) -> str:
     return f"{val:.{decimals}f}"
 
 
-def _fmt_events(events: list[dict[str, float]], limit: int = 8) -> str:
+def _fmt_events(events: list[dict[str, float]], limit: int = 8, peak_s: float | None = None) -> str:
     if not events:
         return "none"
-    parts = [f"{e['start_s']:.0f}-{e['end_s']:.0f}s" for e in events[:limit]]
-    suffix = f", +{len(events) - limit} more" if len(events) > limit else ""
+    shown = list(events[:limit])
+    if peak_s is not None and len(events) > limit:
+        in_shown = any(e["start_s"] <= peak_s <= e["end_s"] for e in shown)
+        if not in_shown:
+            for e in events[limit:]:
+                if e["start_s"] <= peak_s <= e["end_s"]:
+                    shown.append(e)
+                    break
+    parts = [f"{e['start_s']:.0f}-{e['end_s']:.0f}s" for e in shown]
+    extra = len(events) - len(shown)
+    suffix = f", +{extra} more" if extra > 0 else ""
     return "[" + ", ".join(parts) + suffix + "]"
 
 
-def _human_role(role: str) -> str:
+def _human_role(role: str, is_normal: bool = False) -> str:
+    table = {**_ROLE_WORDS, **_ROLE_WORDS_NORMAL} if is_normal else _ROLE_WORDS
     if role.startswith("pair:"):
         parts = role.split(":")
         other = parts[1] if len(parts) > 1 else "another sensor"
         metric = parts[2] if len(parts) > 2 else "corr_shift"
-        return f"{_ROLE_WORDS.get(metric, 'link change')} with {other}"
-    return _ROLE_WORDS.get(role, role.replace("_", " "))
+        return f"{table.get(metric, 'link change')} with {other}"
+    return table.get(role, role.replace("_", " "))
+
+
+def _format_role_phrase(top_roles: list[str], is_normal: bool = False, max_items: int = 2) -> str:
+    """Turn raw TreeSHAP role tags into concise, deduplicated plain-English text."""
+    if not top_roles:
+        return ""
+    table = {**_ROLE_WORDS, **_ROLE_WORDS_NORMAL} if is_normal else _ROLE_WORDS
+    ordered_keys: list[str] = []
+    pair_groups: dict[str, list[str]] = {}
+    seen_scalar: set[str] = set()
+
+    for role in top_roles:
+        if role.startswith("pair:"):
+            parts = role.split(":")
+            other = parts[1] if len(parts) > 1 else "another sensor"
+            metric = parts[2] if len(parts) > 2 else "corr_shift"
+            label = table.get(metric, "link change")
+            if label not in pair_groups:
+                if len(ordered_keys) >= max_items:
+                    continue
+                pair_groups[label] = []
+                ordered_keys.append(f"pair::{label}")
+            if other not in pair_groups[label]:
+                pair_groups[label].append(other)
+        else:
+            label = table.get(role, role.replace("_", " "))
+            if label in seen_scalar:
+                continue
+            if len(ordered_keys) >= max_items:
+                continue
+            seen_scalar.add(label)
+            ordered_keys.append(label)
+
+    phrases: list[str] = []
+    for key in ordered_keys:
+        if key.startswith("pair::"):
+            label = key[len("pair::"):]
+            others = pair_groups[label]
+            if len(others) == 1:
+                phrases.append(f"{label} with {others[0]}")
+            elif len(others) == 2:
+                phrases.append(f"{label} with {others[0]} and {others[1]}")
+            else:
+                phrases.append(f"{label} with {', '.join(others[:-1])}, and {others[-1]}")
+        else:
+            phrases.append(key)
+    return ", ".join(phrases)
 
 
 def _deviation_score(rec: dict[str, Any]) -> float:
@@ -244,18 +308,25 @@ def _build_ranking_entry_text(
             "All 3000 readings are NaN.",
         )
 
-    role_phrase = ", ".join(_human_role(r) for r in top_roles[:2]) if top_roles else ""
+    role_phrase = _format_role_phrase(top_roles, is_normal=(status != "abnormal"), max_items=2)
 
     if status == "abnormal":
-        dir_word = "upward" if direction == "up" else ("downward" if direction == "down" else "mixed")
+        if direction == "up":
+            dir_prefix = "upward "
+        elif direction == "down":
+            dir_prefix = "downward "
+        elif direction == "mixed":
+            dir_prefix = "mixed "
+        else:
+            dir_prefix = ""
         shape_phrase = {
-            "drift": f"Sustained {dir_word} drift",
-            "bump": f"Smooth {dir_word} bump",
-            "step": f"Sudden {dir_word} step",
-            "spike": f"Brief {dir_word} spike",
-            "multi_spike": f"Repeated {dir_word} spikes ({len(events)} events)",
-            "deviation": f"Unusual {dir_word} deviation",
-        }.get(pattern, f"Unusual {dir_word} deviation")
+            "drift": f"Sustained {dir_prefix}drift",
+            "bump": f"Smooth {dir_prefix}bump",
+            "step": f"Sudden {dir_prefix}step",
+            "spike": f"Brief {dir_prefix}spike",
+            "multi_spike": f"Repeated {dir_prefix}spikes ({len(events)} events)",
+            "deviation": f"Unusual {dir_prefix}deviation",
+        }.get(pattern, f"Unusual {dir_prefix}deviation")
 
         if predicted_class == NO_ETCH_GROUP:
             reasoning = f"{shape_phrase} noted, but overall pattern still fits within normal variation."
@@ -264,20 +335,52 @@ def _build_ranking_entry_text(
         else:
             reasoning = f"{shape_phrase} supported the {predicted_class} prediction."
 
-        # Keep displayed delta self-consistent with `baseline_value -> peak_value`!
+        # Keep displayed delta self-consistent with `baseline_value -> peak_value`.
+        # On bimodal pulsing channels (e.g. reflected RF power or Pressure), a literal 5 Hz
+        # sample can sit far from the cycle average (+125% crest on a +9.5% cycle shift); in
+        # that case report the cycle-level shift honestly alongside the exact raw sample.
+        peak_cyc = rec.get("peak_cycle_level")
         if base is not None and peak is not None and np.isfinite(base) and np.isfinite(peak):
+            sample_diff = peak - base
+            use_cycle_level = (
+                peak_cyc is not None
+                and np.isfinite(peak_cyc)
+                and abs(peak_cyc - base) > 1e-9
+                and abs(sample_diff) > 2.0 * abs(peak_cyc - base)
+            )
+            shown_target = peak_cyc if use_cycle_level else peak
+            diff = shown_target - base
             if unit == "%":
-                calc_delta = (peak - base) / max(abs(base), 1e-6) * 100.0
-                delta_txt = f"{calc_delta:+.2f}%"
+                calc_delta = diff / max(abs(base), 1e-6) * 100.0
+                if abs(diff) <= 1e-9:
+                    delta_txt = "0.00% level shift"
+                elif abs(calc_delta) < 0.005:
+                    delta_txt = f"{calc_delta:+.4f}%"
+                else:
+                    delta_txt = f"{calc_delta:+.2f}%"
             else:
-                calc_delta = peak - base
-                delta_txt = f"{calc_delta:+.2f} {unit}"
+                if abs(diff) <= 1e-9:
+                    delta_txt = f"0.00 {unit} level shift"
+                elif abs(diff) < 0.005:
+                    delta_txt = f"{diff:+.4f} {unit}"
+                else:
+                    delta_txt = f"{diff:+.2f} {unit}"
+            if use_cycle_level:
+                head_ev = (
+                    f"Normal ~{_fmt_num(base)} -> cycle avg {_fmt_num(peak_cyc)} "
+                    f"({delta_txt}; sample {_fmt_num(peak)} at {peak_s:.1f}s)"
+                )
+            else:
+                head_ev = f"Normal ~{_fmt_num(base)} -> peak {_fmt_num(peak)} ({delta_txt}) at {peak_s:.1f}s"
         else:
             delta_txt = f"{delta:+.3g}{unit}" if unit == "%" else f"{delta:+.2f} {unit}"
-        ev_parts = [
-            f"Normal ~{_fmt_num(base)} -> peak {_fmt_num(peak)} ({delta_txt}) at {peak_s:.1f}s",
-            f"events: {_fmt_events(events)}",
-        ]
+            head_ev = f"Normal ~{_fmt_num(base)} -> peak {_fmt_num(peak)} ({delta_txt}) at {peak_s:.1f}s"
+
+        in_events = any(e["start_s"] <= peak_s <= e["end_s"] for e in events)
+        events_txt = f"events: {_fmt_events(events, peak_s=peak_s)}"
+        if events and not in_events:
+            events_txt += " (peak sample outside window)"
+        ev_parts = [head_ev, events_txt]
         if pair_hint:
             ev_parts.append(pair_hint)
         evidence = "; ".join(ev_parts) + "."
@@ -291,7 +394,23 @@ def _build_ranking_entry_text(
     else:
         reasoning = "Stayed within normal range; reduces support for faults on this parameter."
 
-    ev_parts = [f"Remained near baseline ~{_fmt_num(base)} (typical {_fmt_num(steady)}) during steady run (60-594s)"]
+    steady_cyc = rec.get("steady_cycle_level")
+    if (
+        steady_cyc is not None
+        and steady is not None
+        and base is not None
+        and np.isfinite(steady_cyc)
+        and np.isfinite(steady)
+        and np.isfinite(base)
+        and abs(base) >= 0.5
+        and abs(steady - steady_cyc) > 0.25 * abs(base)
+    ):
+        ev_parts = [
+            f"Remained near baseline ~{_fmt_num(base)} "
+            f"(cycle avg {_fmt_num(steady_cyc)}; nearest sample {_fmt_num(steady)}) during steady run (60-594s)"
+        ]
+    else:
+        ev_parts = [f"Remained near baseline ~{_fmt_num(base)} (typical {_fmt_num(steady)}) during steady run (60-594s)"]
     if pair_hint:
         ev_parts.append(pair_hint)
     evidence = "; ".join(ev_parts) + "."
