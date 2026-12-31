@@ -134,13 +134,14 @@ def _exact_peak_sample(
     cycle_target: float,
     is_gas: bool,
     direction_hint: float,
+    ref_value: float | None = None,
 ) -> tuple[float, float]:
     """Return exact observed finite `(value, timestamp_s)` from the raw 5 Hz sensor column.
 
     Selects the real observed reading inside `peak_cycle` closest to the cycle's summarized
-    level (`cycle_target`), so `value` is always a literal dataset reading AND never confuses
-    a normal intra-cycle crest (e.g. Pressure 0.062 during a 0.042 average cycle) with the
-    actual shift magnitude.
+    level (`cycle_target`), preferring the same side of `ref_value` as `direction_hint` so
+    bimodal pulsing channels (e.g. reflected RF power or Pressure) never show a literal sample
+    whose delta sign contradicts the cycle-level shift.
     """
     a = peak_cycle * SAMPLES_PER_CYCLE
     b = a + SAMPLES_PER_CYCLE
@@ -153,31 +154,48 @@ def _exact_peak_sample(
         adj_idx = np.where(np.isfinite(adj))[0]
         if adj_idx.size == 0:
             return float("nan"), round(peak_cycle * CYCLE_S, 1)
-        rel = int(adj_idx[int(np.argmin(np.abs(adj[adj_idx] - cycle_target)))])
+        cand_vals = adj[adj_idx]
+        cand_idx = adj_idx
+        if ref_value is not None and np.isfinite(ref_value) and direction_hint != 0.0:
+            side = cand_vals > ref_value if direction_hint > 0 else cand_vals < ref_value
+            if np.any(side):
+                cand_vals = cand_vals[side]
+                cand_idx = cand_idx[side]
+        rel = int(cand_idx[int(np.argmin(np.abs(cand_vals - cycle_target)))])
         return float(adj[rel]), round((lo + rel) / HZ, 1)
 
     vals = seg[fin_idx]
+    vals_use = vals
+    idx_use = fin_idx
     if is_gas:
         on_thr = max(float(np.max(vals)) * 0.5, 1.0)
         on_pos = np.where(vals >= on_thr)[0]
         if on_pos.size > 0:
             vals_use = vals[on_pos]
             idx_use = fin_idx[on_pos]
-            pick = int(np.argmin(np.abs(vals_use - cycle_target)))
-            rel = int(idx_use[pick])
-            return float(seg[rel]), round((a + rel) / HZ, 1)
 
-    pick = int(np.argmin(np.abs(vals - cycle_target)))
-    rel = int(fin_idx[pick])
+    if ref_value is not None and np.isfinite(ref_value) and direction_hint != 0.0:
+        side = vals_use > ref_value if direction_hint > 0 else vals_use < ref_value
+        if np.any(side):
+            vals_use = vals_use[side]
+            idx_use = idx_use[side]
+
+    pick = int(np.argmin(np.abs(vals_use - cycle_target)))
+    rel = int(idx_use[pick])
     return float(seg[rel]), round((a + rel) / HZ, 1)
 
 
 def _exact_steady_sample(
     raw_col: np.ndarray,
     is_gas: bool,
-    healthy_ref: float,
+    steady_target: float,
 ) -> float:
-    """Return an actual observed steady-state reading representative of a normal run."""
+    """Return an actual observed steady-state reading closest to the wafer's cycle-level median.
+
+    Using the wafer's steady cycle-level target (cycle mean for non-gas, q90 plateau for gas)
+    keeps `steady_value` consistent with `baseline_value` even on pulsing channels while
+    guaranteeing the returned number is a literal finite reading from the raw `.npz` run.
+    """
     lo = STARTUP_END_CYCLE * SAMPLES_PER_CYCLE
     hi = STEADY_END_CYCLE * SAMPLES_PER_CYCLE
     seg = raw_col[lo:hi]
@@ -185,12 +203,11 @@ def _exact_steady_sample(
     if fin.size == 0:
         return float("nan")
     if is_gas:
-        target = float(np.percentile(fin, 90))
-        # Stay close to observed "on" plateau values.
         on_vals = fin[fin >= max(float(np.max(fin)) * 0.5, 1.0)]
         if on_vals.size > 0:
+            target = float(steady_target) if np.isfinite(steady_target) else float(np.percentile(on_vals, 90))
             return float(on_vals[int(np.argmin(np.abs(on_vals - target)))])
-    target = float(np.median(fin))
+    target = float(steady_target) if np.isfinite(steady_target) else float(np.median(fin))
     return float(fin[int(np.argmin(np.abs(fin - target)))])
 
 
@@ -496,12 +513,76 @@ def analyze_wafer_telemetry(
                 dir_hint = float(s[pk])
                 peak_delta = float(ds[pk])
 
-        # Exact 0.2 s sensor readings directly from the raw (3000, C) array, matched to cycle level.
-        peak_abs_cyc = STARTUP_END_CYCLE + peak_rel_cyc
-        peak_cycle_ref = float(baseline.raw_template[peak_abs_cyc, j])
-        peak_cycle_target = float(raw_level[peak_abs_cyc, j]) if np.isfinite(raw_level[peak_abs_cyc, j]) else peak_cycle_ref
-        peak_val, peak_s = _exact_peak_sample(run[:, j], peak_abs_cyc, peak_cycle_target, is_gas, dir_hint)
-        steady_val = _exact_steady_sample(run[:, j], is_gas, base_steady_ref)
+        # Exact 0.2 s sensor readings directly from the raw (3000, C) array, aligned to the same
+        # cycle-level baseline and shift direction used by the detector (display-only; ML untouched).
+        wafer_start_ref = float(np.nanmedian(raw_level[:STARTUP_END_CYCLE, j]))
+        wafer_steady_ref = float(np.nanmedian(raw_level[STARTUP_END_CYCLE:STEADY_END_CYCLE, j]))
+        if not np.isfinite(wafer_start_ref):
+            wafer_start_ref = base_steady_ref
+        if not np.isfinite(wafer_steady_ref):
+            wafer_steady_ref = base_steady_ref
+
+        disp_peak_abs_cyc = STARTUP_END_CYCLE + peak_rel_cyc
+        if is_h:
+            if is_abnormal and pattern == "bump":
+                non_anom = ~anom_masks[:, j]
+                steady_raw_col = raw_level[STARTUP_END_CYCLE:STEADY_END_CYCLE, j]
+                valid_rest = steady_raw_col[non_anom & np.isfinite(steady_raw_col)]
+                peak_cycle_ref = float(np.nanmedian(valid_rest)) if valid_rest.size >= 4 else wafer_start_ref
+            else:
+                peak_cycle_ref = wafer_start_ref
+            disp_base_steady_ref = wafer_start_ref
+        else:
+            peak_cycle_ref = float(baseline.raw_template[disp_peak_abs_cyc, j])
+            disp_base_steady_ref = base_steady_ref
+
+        peak_cycle_target = (
+            float(raw_level[disp_peak_abs_cyc, j])
+            if np.isfinite(raw_level[disp_peak_abs_cyc, j])
+            else peak_cycle_ref
+        )
+
+        # If an abnormal cycle sits literally equal to its reference (e.g. a Gas step ending back
+        # at 600.0 after a brief burst at 601.5), show the actual deviating cycle instead.
+        if is_abnormal and abs(peak_cycle_target - peak_cycle_ref) <= 1e-9:
+            steady_raw_col = raw_level[STARTUP_END_CYCLE:STEADY_END_CYCLE, j]
+            dev_from_ref = np.abs(steady_raw_col - peak_cycle_ref)
+            if np.isfinite(dev_from_ref).any():
+                alt_rel = int(np.nanargmax(dev_from_ref))
+                if float(dev_from_ref[alt_rel]) > 1e-9:
+                    disp_peak_abs_cyc = STARTUP_END_CYCLE + alt_rel
+                    if not is_h:
+                        peak_cycle_ref = float(baseline.raw_template[disp_peak_abs_cyc, j])
+                    peak_cycle_target = float(raw_level[disp_peak_abs_cyc, j])
+
+        disp_dir_hint = (
+            float(peak_cycle_target - peak_cycle_ref)
+            if abs(peak_cycle_target - peak_cycle_ref) > 1e-12
+            else float(dir_hint)
+        )
+        peak_val, peak_s = _exact_peak_sample(
+            run[:, j],
+            disp_peak_abs_cyc,
+            peak_cycle_target,
+            is_gas,
+            disp_dir_hint,
+            ref_value=peak_cycle_ref if is_abnormal else None,
+        )
+        steady_val = _exact_steady_sample(run[:, j], is_gas, wafer_steady_ref)
+
+        # Keep displayed direction label strictly consistent with displayed `peak_val - peak_cycle_ref`.
+        disp_direction = direction
+        if is_abnormal and np.isfinite(peak_val) and np.isfinite(peak_cycle_ref):
+            disp_diff = peak_val - peak_cycle_ref
+            if pattern == "multi_spike":
+                if (direction == "up" and disp_diff < -1e-12) or (direction == "down" and disp_diff > 1e-12):
+                    disp_direction = "mixed"
+            elif disp_diff > 1e-12:
+                disp_direction = "up"
+            elif disp_diff < -1e-12:
+                disp_direction = "down"
+            else:
+                disp_direction = "flat"
 
         nominal_delta = float(np.nanmedian(ds[-10:]) - np.nanmedian(ds[:10])) if np.isfinite(ds).any() else 0.0
         rec = {
@@ -509,16 +590,18 @@ def analyze_wafer_telemetry(
             "status": "abnormal" if is_abnormal else "normal",
             "unit": unit,
             "pattern": pattern,
-            "direction": direction,
+            "direction": disp_direction,
             "start_s": round(float(start_s), 1) if start_s is not None else None,
             "end_s": round(float(end_s), 1) if end_s is not None else None,
             "duration_s": round(float(duration_s), 1),
             "events": events,
             "event_count": len(events),
-            "baseline_value": round(peak_cycle_ref if is_abnormal else base_steady_ref, 4),
+            "baseline_value": round(peak_cycle_ref if is_abnormal else disp_base_steady_ref, 4),
             "peak_value": round(peak_val, 4) if np.isfinite(peak_val) else None,
+            "peak_cycle_level": round(peak_cycle_target, 4) if np.isfinite(peak_cycle_target) else None,
             "peak_s": round(peak_s, 1),
             "steady_value": round(steady_val, 4) if np.isfinite(steady_val) else None,
+            "steady_cycle_level": round(wafer_steady_ref, 4) if np.isfinite(wafer_steady_ref) else None,
             "peak_delta": round(float(peak_delta if is_abnormal else nominal_delta), 3),
             "max_abs_z": round(max_abs_z, 2),
             "max_spike_z": round(max_spike_z, 2),
