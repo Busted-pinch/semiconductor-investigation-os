@@ -1,5 +1,24 @@
 """Layer 2a: per-wafer telemetry feature extraction, exact timestamps, and pair relations.
 
+STUDY GUIDE — WHAT THIS FILE ADDS & WHY IT IS NEEDED:
+- Motive: An ML model (XGBoost) cannot make sense of 30,000 raw sensor ticks directly, and a
+  human engineer needs exact timestamps, real sensor readings, and sensor-to-sensor links.
+  This file examines one wafer's 89 steady cycles (`60s` to `594s`) and produces BOTH:
+    1. `ml_features` (503 math clues for XGBoost):
+       - 23 numbers per sensor x 10 sensors = 230 single-sensor clues (biggest jump, slow drift,
+         sudden step shift, smooth bump, sharp spike count, spread, etc.). Dead sensors stay `NaN`.
+       - 6 numbers per sensor pair x 45 unique pairs = 270 pair-relationship clues (do two sensors
+         move up and down together? Did their normal relationship change on this wafer?).
+       - 3 whole-wafer summary scores = 503 total clues!
+       - WHY "PATTERN-AGNOSTIC" (NO HARDCODED LABELS IN `ml_features`): We feed continuous numbers
+         rather than rigid yes/no shape words into XGBoost so even if a brand-new, unnamed fault
+         shape appears, the numbers still capture it cleanly!
+    2. Exact human-verifiable evidence (`channel_records` & `relationships`):
+       - Labels familiar shapes (`drift`, `bump`, `step`, `spike`, `multi_spike`, or `deviation`).
+       - Goes BACK to the raw 0.2-second `(3000, 10)` table (`_exact_peak_sample`) to pull the
+         exact real sensor value and exact `0.2s` timestamp where the fault peaked — never a
+         made-up number or blurry 10-minute average!
+
 Design goals:
 - Extracts continuous, pattern-agnostic ML features (`ml_features`) with `NaN` preserved
   for dead/missing sensors so XGBoost handles missingness natively.
@@ -50,7 +69,14 @@ def _contiguous_runs(mask: np.ndarray) -> list[tuple[int, int]]:
 
 
 def _local_baseline_residual(s: np.ndarray, half_window: int = 4) -> np.ndarray:
-    """Vectorized residual relative to each cycle's local neighborhood median."""
+    """Vectorized residual relative to each cycle's local neighborhood median.
+
+    STUDY GUIDE — WHY THIS CATCHES SHORT SPIKES:
+    Compares each 6-second cycle against the middle value of its 9 immediate neighbors
+    (4 cycles before, itself, 4 cycles after). If a sensor slowly drifted up, every neighbor
+    is also high so the difference is near 0. If a sensor spiked up for just 1 cycle and came
+    right back down, it towers above its neighbors — isolating sharp spikes cleanly!
+    """
     if np.isfinite(s).all():
         padded = np.pad(s, (half_window, half_window), mode="edge")
         windows = np.lib.stride_tricks.sliding_window_view(padded, 2 * half_window + 1)
@@ -64,7 +90,14 @@ def _local_baseline_residual(s: np.ndarray, half_window: int = 4) -> np.ndarray:
 
 
 def _best_step(s: np.ndarray) -> tuple[float, int, float]:
-    """Find best split-point step change on steady-state array s (vectorized)."""
+    """Find best split-point step change on steady-state array s (vectorized).
+
+    STUDY GUIDE — HOW WE SPOT A SUDDEN PERMANENT SHIFT ("STEP"):
+    Tests every possible split moment `k` during the run, comparing the average reading
+    BEFORE `k` against the average reading AFTER `k`. If Gas4Flow ran at `300` up to 200s
+    and suddenly jumped to `306` from 200s to 600s, the split at 200s produces the biggest
+    before-vs-after jump!
+    """
     n = len(s)
     fin = np.isfinite(s)
     csum = np.cumsum(np.where(fin, s, 0.0))
@@ -83,7 +116,13 @@ def _best_step(s: np.ndarray) -> tuple[float, int, float]:
 
 
 def _best_bump(s: np.ndarray, width: int = 6) -> tuple[float, int, float]:
-    """Find strongest smooth window excursion vs run median (vectorized)."""
+    """Find strongest smooth window excursion vs run median (vectorized).
+
+    STUDY GUIDE — HOW WE SPOT A TEMPORARY RISE OR DIP ("BUMP"):
+    Slides a 6-cycle (36-second) window across the run and checks where that 36-second
+    chunk sits furthest above or below the rest of the run's middle level. This catches
+    temporary heater dips/rises (`Edge-Loc`) that recover before the run ends.
+    """
     bw = np.lib.stride_tricks.sliding_window_view(s, width)
     if np.isfinite(s).all():
         w_means = np.mean(bw, axis=1)
@@ -106,7 +145,15 @@ def _best_bump(s: np.ndarray, width: int = 6) -> tuple[float, int, float]:
 
 
 def _drift_stats(s: np.ndarray) -> tuple[float, float, float]:
-    """Return (signed_total_drift_z, r_squared, slope_per_cycle)."""
+    """Return (signed_total_drift_z, r_squared, slope_per_cycle).
+
+    STUDY GUIDE — HOW WE SPOT A STEADY START-TO-END CLIMB OR DROP ("DRIFT"):
+    Fits a straight tilted line from start to finish across the steady cycles.
+    - `total`: how far up or down that tilted line moved from start to end.
+    - `r2` (0.0 to 1.0): measures how closely the real readings hug that tilted line
+      (`1.0` = a perfectly smooth steady ramp; `0.0` = random jagged noise). Requiring
+      `r2 >= 0.60` ensures we don't mislabel a single sudden spike as a slow drift!
+    """
     n = len(s)
     t = np.arange(n, dtype=np.float64)
     fin = np.isfinite(s)

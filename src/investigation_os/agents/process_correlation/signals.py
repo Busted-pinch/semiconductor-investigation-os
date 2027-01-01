@@ -1,5 +1,38 @@
 """Layer 1: missingness handling, cycle reduction, and train-only healthy baseline.
 
+STUDY GUIDE — WHAT THIS FILE ADDS & WHY EVERY DECISION HERE WAS MADE:
+1. Why check missingness FIRST (`inspect_missingness` & `fill_partial_gaps`)?
+   - Real factory sensors sometimes blink out for 0.2 seconds (leaving a blank `NaN`, which
+     stands for "Not a Number") and sometimes break completely for the whole 10-minute run
+     (all 3,000 readings are `NaN`).
+   - If a live sensor just missed 1 or 2 readings between `10` and `14`, we fill the blank
+     by stepping evenly (`10 -> 12 -> 14`). That is what "linear interpolation" means.
+   - If ALL 3,000 readings are blank, there are NO real numbers before or after to step
+     between! So we leave a dead sensor completely `NaN` so we NEVER invent fake readings.
+2. Why compress 3,000 readings into 100 six-second cycles (`reduce_to_cycles`)?
+   - A 10-minute run recorded 5 times per second has 3,000 readings per sensor. In BOSCH
+     plasma etching, the machine repeats a 6-second recipe pulse 100 times (30 readings per
+     pulse). Summarizing each 6-second pulse into 1 clean number removes tiny 0.2-second jitter
+     while keeping every single 6-second change across the 10 minutes.
+   - WHY 90TH PERCENTILE FOR GASES (`Gas5Flow`, `Gas4Flow`)?
+     Inside every 6-second cycle (30 readings), the gas valve switches ON and OFF (for example:
+     15 readings near `0` when OFF, and 15 readings near `600` when ON). If you took a simple
+     average of `0` and `600`, you would get `300`, mixing ON and OFF together and hiding
+     whether the ON flow was healthy! Instead, we sort all 30 readings from smallest (`#1`)
+     to biggest (`#30`) and pick the reading 90% of the way to the top (around `#27`). At `#27`,
+     the gas valve is guaranteed to be ON (`600`), while ignoring any single freak glitch at `#30`.
+   - WHY SUBTRACT FIRST-60-SECOND TEMPERATURE FOR HEATERS (`Heater2Temp`, `Heater4Temp`)?
+     Different wafer runs start at slightly different chamber temperatures (say `54.5` vs `55.0`).
+     Subtracting each wafer's starting temperature lets us measure how much the heater CHANGED
+     during this run rather than blaming a wafer just because the room started 0.5 units warmer.
+3. Why drop the first 60 seconds (cycles 0..9) and last 6 seconds (cycle 99)?
+   - First 60s (`STARTUP_END_CYCLE = 10`): The machine just turned on; gases are filling the
+     vacuum chamber and plasma is lighting up, so readings swing wildly on EVERY wafer (even
+     healthy ones). Checking for faults here would cause constant false alarms.
+   - Last 6s (`STEADY_END_CYCLE = 99`): The machine is turning off power and gas at the end of
+     the 10-minute recipe. Dropping warm-up and shut-down leaves cycles `10..98` (`60s` to `594s`),
+     where a healthy machine is supposed to stay steady!
+
 Strictly operates on `(3000, 10)` sensor arrays and ordered channel names.
 Never reads location fields, controls, masks, or raw `.nc` files.
 """
@@ -151,7 +184,27 @@ def _safe_pair_corr(a: np.ndarray, b: np.ndarray) -> float:
 
 @dataclass
 class HealthyBaseline:
-    """Robust healthy baseline learned strictly from `train.npz` healthy rows."""
+    """Robust healthy baseline learned strictly from `train.npz` healthy rows.
+
+    STUDY GUIDE — HOW WE DEFINE "NORMAL" USING HEALTHY TRAINING WAFERS ONLY:
+    - `template`: for each of the 100 cycles and 10 sensors, the middle ("median") reading
+      across healthy training wafers. We use the middle value instead of the simple average
+      because one weird number cannot pull the middle value off course.
+    - `scale`: how much a healthy sensor naturally wiggles up and down in each cycle. We
+      measure the gap between the 25% mark and 75% mark ("IQR" = middle half of healthy runs)
+      and divide by `1.349` so it matches a standard bell-curve spread without getting fooled
+      by rare blips.
+    - `normalize()` computes `z_res = (level - template) / scale`:
+      In plain numbers, if normal Pressure is `100` with a normal wiggle (`scale`) of `2`, and
+      today's wafer hits `110`, then `z_res = (110 - 100) / 2 = +5.0` ("5 normal wiggles above
+      normal"). This puts every sensor (watts, gas flow, pressure, temperature) onto the SAME
+      easy warning scale!
+    - `channel_thresholds`: the 99th-percentile ceiling (the level that 99 out of 100 healthy
+      training wafers stay below). We use 99% instead of 100% because ~20% of healthy training
+      wafers contain tiny harmless blips, and we don't want one freak outlier setting the bar.
+    - `mahal_threshold` (Mahalanobis score): checks ALL 10 sensors TOGETHER as a team, catching
+      cases where 3 or 4 sensors are each slightly high at the same time.
+    """
 
     channels: list[str]
     template: np.ndarray            # (100, C) median cycle level

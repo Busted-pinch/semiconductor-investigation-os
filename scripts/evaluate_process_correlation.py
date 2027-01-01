@@ -1,5 +1,22 @@
 """Read-only evaluation script for the train-only Process Correlation Agent.
 
+STUDY GUIDE — WHAT THIS SCRIPT ADDS & HOW IT GRADES THE AI FAIRLY:
+- Motive: Loads the frozen trained model from `outputs/process_correlation/artifacts/` (without
+  changing a single weight) and grades its predictions on `val`, `test_balanced` (800 wafers),
+  or `test_realistic` (1,500 wafers, 6.6% defect rate).
+- What metrics it computes (in plain English):
+  1. Accuracy: out of all wafers tested, what percentage got the exact right group label?
+  2. Precision (per class): when the AI cried "Edge-Ring!", what percentage were truly Edge-Ring?
+  3. Recall (per class): out of all true Edge-Ring wafers, what percentage did the AI catch?
+  4. F1 & Macro F1: F1 combines Precision and Recall into one score (`0.0` to `1.0`) so a model
+     cannot cheat by never predicting rare defects or crying wolf on everything. **Macro F1**
+     averages the F1 scores of all 6 groups equally, so rare defects count just as much as the
+     huge pile of healthy wafers!
+  5. Separate breakdowns for `observable` wafers vs. `cause_hidden` wafers (where the exact
+     faulty sensor happened to be dead offline), false-alarm rates on plain healthy vs.
+     `harmless_blip` wafers, `non_etch_honesty` on `Donut`/`Near-full`/`Scratch`, and true
+     faulty sensor localization (`channel_localization`).
+
 Loads the saved artifact bundle (fit strictly on `train.npz`) and evaluates on the
 requested split (`val`, `test_balanced`, or `test_realistic`).
 

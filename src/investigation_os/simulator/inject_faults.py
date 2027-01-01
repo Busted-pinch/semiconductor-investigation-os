@@ -1,5 +1,20 @@
 """Step 3: inject the approved faults into healthy runs, with matched control runs.
 
+STUDY GUIDE — WHAT THIS FILE ADDS & WHY IT IS NEEDED:
+- Motive: To test if our Process Correlation Agent can truly find WHICH machine sensor broke
+  and WHEN it broke, we need wafers where we know the 100% exact ground-truth cause.
+- How it works: Takes a healthy 10-minute run from `normal_run_generator.py`, keeps an untouched
+  copy (`control`) for verification, and injects real physics-based machine faults for the
+  5 plasma-etch defect classes (`Center`, `Edge-Ring`, `Edge-Loc`, `Loc`, `Random`) at 4
+  difficulty levels (`hard` = tiny change, `small`, `medium`, `large` = big obvious change).
+- Why `NON_ETCH` (`Donut`, `Near-full`, `Scratch`) gets NO sensor change: In real factories,
+  those 3 defects happen outside plasma etching (for example, a robot arm scratching the wafer).
+  Keeping their etch sensors completely normal teaches our AI NOT to blame the etch machine when
+  the etch machine did nothing wrong!
+- Why 20% of healthy (`None`) wafers get a `harmless_blip`: Real machines have tiny, brief
+  1-cycle hiccups that do NOT ruin the wafer. Adding `harmless_blip` forces our AI to ignore
+  harmless noise instead of crying wolf on every tiny wiggle.
+
 Needs normal_run_generator.py in the same folder.
 Usage: python inject_faults.py <folder with the two BOSCH .nc files>
 Data: Sayyed et al., BOSCH plasma-etching dataset, CC BY 4.0 (derived, modified).
@@ -21,7 +36,16 @@ NON_ETCH = ("Donut", "Near-full", "Scratch")          # sensors stay normal
 RUN_S = 600
 
 def window(start, end, ramp=False, bump=False):
-    """0..1 shape of a fault over the 3000 samples."""
+    """0..1 shape of a fault over the 3000 samples.
+
+    STUDY GUIDE — THE 3 FAULT SHAPES:
+    - `ramp=True` ("drift"): starts at 0 at `start` seconds and climbs steadily in a straight
+      line up to 1 at `end` seconds (gradual wear or slow overheating).
+    - `bump=True` ("smooth bump"): rises smoothly from 0 up to 1 in the middle and smoothly
+      returns back down to 0 at `end` seconds (temporary temperature disturbance).
+    - Default (`ramp=False, bump=False` -> "step" or "spike"): jumps straight to 1 between
+      `start` and `end` seconds (sudden shift if it stays to 600s; brief spike if short).
+    """
     w = np.zeros(RUN_S * HZ)
     a, b = int(start * HZ), int(end * HZ)
     if ramp:

@@ -1,5 +1,29 @@
 """Layer 3: Lean, zero-jargon Evidence JSON, Knowledge Graph triples, and tool/LLM helpers.
 
+STUDY GUIDE — WHAT THIS FILE ADDS & WHY EVERY PART OF IT EXISTS:
+1. Why build a deterministic 8-key JSON (`build_evidence_json`) WITHOUT an LLM first?
+   - Motive: Factory engineers cannot trust an AI that invents numbers. Every single number,
+     timestamp (`498.0s`), change (`-1.50 units`), and parameter ranking in this 8-key JSON is
+     assembled 100% by Python rules from `analyzer.py` + `xgb_model.py` — fast (~60 ms), free,
+     100% reproducible offline, and impossible to hallucinate!
+2. How are the 10 sensors ranked (`ranking_list`)?
+   - For abnormal sensors, we blend `45%` physical deviation size (`_deviation_score` — how far
+     outside the healthy ceiling the sensor went) + `55%` TreeSHAP model importance (`mdl_sc` —
+     how strongly XGBoost relied on that sensor). That way, top rank requires BOTH real physical
+     departure AND model agreement! Dead (`missing`) sensors always go to the bottom with `null`.
+3. Why report `normal_parameters` AND `missing_parameters` separately?
+   - `normal_parameters` proves which machine parts stayed healthy (ruling out false suspects).
+   - `missing_parameters` warns the engineer which sensor was dead/offline — NEVER calling a
+     broken sensor "normal"!
+4. What are Knowledge Graph triples (`to_kg_triples` & `to_networkx_graph`)?
+   - Turns the JSON into simple 3-part fact links: `[Subject, Relationship, Object]`, such as
+     `["Wafer:W0010", "SUSPECT_PARAMETER", "Heater4Temp:rank1"]`, and loads them into `NetworkX`
+     so downstream agents can search connections across hundreds of wafers.
+5. How does `translate_evidence_with_llm` keep the LLM honest?
+   - Sends ONLY the finished 8-key JSON to `LLMClient` with `temperature=0.0` (zero randomness,
+     always picks the most direct words) and `LLM_RESPONSE_SCHEMA` (must return 5 exact text fields).
+   - If no live LLM is connected, it raises an error loudly instead of faking an LLM answer.
+
 Output schema (8 top-level keys, compact & cloud-friendly):
   - wafer_id               : str
   - status                 : "normal" | "anomalous" | "possible_blip"

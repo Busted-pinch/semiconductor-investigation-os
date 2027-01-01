@@ -1,4 +1,14 @@
 """Which signals cause the false alarms on healthy test-group runs?
+
+STUDY GUIDE — WHAT THIS FILE ADDS & WHY IT IS NEEDED:
+- Motive: A quick diagnostic check for the simulator itself. When a simple threshold rule
+  (`SimpleDetector`) checks healthy `train`, `val`, and `test` runs, this script prints out
+  which of the 6 primary sensors (`SourceRFLoadPower`, `Gas5Flow`, `Gas4Flow`, `Pressure`,
+  `Heater2Temp`, `Heater4Temp`) triggers false alarms across different recording days.
+  Seeing ~20% raw threshold false alarms on unseen days is WHY we needed our smarter
+  `ProcessCorrelationAgent` (XGBoost + HealthyBaseline), which cuts plain-healthy false
+  alarms down to 0.81%!
+
 Usage: python diagnose.py <folder with the .nc files>
 """
 import sys

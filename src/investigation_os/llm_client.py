@@ -1,5 +1,18 @@
 """llm_client.py -- one file: a provider-agnostic interface for LLM conversations.
 
+STUDY GUIDE — WHAT THIS FILE ADDS & WHY WE BUILT IT OURSELVES:
+- Motive 1 (No vendor lock-in): Different AI companies (Anthropic Claude, xAI Grok, or a
+  private AI server running inside a chip factory) accept messages in different formats.
+  If our agent code spoke directly to Claude, switching to Grok or a local server would
+  force us to rewrite our agents. This file translates one standard message format into
+  whichever AI service we pick.
+- Motive 2 (Why no LangChain / CrewAI): Third-party frameworks add thousands of hidden
+  files, change frequently, and make it hard to enforce strict JSON output rules. Writing
+  this clean 1-file client gives us 100% control over retries, cost tracking, tool calls,
+  and safety checks.
+- Motive 3 (Offline testing): Includes a `mock` mode that returns pre-set test answers
+  without using the internet or spending money during automated testing.
+
     from llm_client import LLMClient
     client = LLMClient("mock")
     r = client.chat("Why would chamber pressure drift?")
@@ -100,6 +113,11 @@ def _load_models(models: dict[str, dict[str, Any]]) -> dict[str, ModelConfig]:
 
 # =============================================================================
 # 2. STANDARD TYPES  -- the one shape your code uses; adapters translate to/from it
+#
+# STUDY GUIDE — WHY WE DEFINE THESE DATA CONTAINERS:
+# An AI conversation can contain plain text, wafer images, a request from the AI
+# to run a Python function ("ToolCall"), and the Python function's answer ("ToolResult").
+# Storing each piece in a strict container prevents mixing up formats across providers.
 # =============================================================================
 
 @dataclass
@@ -227,6 +245,12 @@ class LLMResponse:
 
 # =============================================================================
 # 3. CONVERSATION  -- history, truncation, JSON save/load
+#
+# STUDY GUIDE — WHY TRUNCATION (`max_messages`) MATTERS:
+# Language models have a limit on how much text they can read at once, and they charge
+# money per word ("token"). If a conversation gets too long, `Conversation.messages`
+# keeps only the newest `max_messages` turns, while ALWAYS keeping the main `system`
+# rules at the very top and never starting halfway through a tool's answer.
 # =============================================================================
 
 class Conversation:
@@ -492,6 +516,13 @@ ADAPTERS: dict[str, type[Adapter]] = {
 
 # =============================================================================
 # 6. TRACING  -- OpenTelemetry spans, OpenInference attribute names (Arize Phoenix reads these)
+#
+# STUDY GUIDE — WHAT "TRACING" AND "SPANS" MEAN IN PLAIN ENGLISH:
+# Every time our system asks an LLM a question, `_llm_span` records a timestamped log
+# entry (called a "span") storing: which model was called, the exact input text, the
+# exact reply, how many seconds it took, how many words ("tokens") were billed, and
+# whether any error happened. Monitoring dashboards (like Arize Phoenix) read these logs
+# so engineers can audit every AI answer and verify nothing failed silently.
 # =============================================================================
 
 def _flatten_message(prefix: str, msg: Message) -> dict:
@@ -672,10 +703,15 @@ class LLMClient:
         return response
 
     def _call(self, req: LLMRequest) -> LLMResponse:
+        # Step 1: Before spending time or money calling the server, verify that the chosen
+        # model actually supports everything in this request (images, tools, JSON schema).
         self._check_capabilities(req)
         with _llm_span(self.cfg, req) as span:
             started = time.perf_counter()
             last: Optional[Exception] = None
+            # Step 2: Try sending the request. If the internet blinks or the AI server is
+            # briefly busy, wait a bit (`1s`, then `2s` -- doubling wait time each try so
+            # we don't overwhelm a busy server) and retry up to `max_retries` times.
             for attempt in range(self.max_retries + 1):
                 try:
                     response = self._finish(self.adapter.send(req), started)

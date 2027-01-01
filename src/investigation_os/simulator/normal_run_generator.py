@@ -1,5 +1,18 @@
 """Step 2: generate healthy etch runs using BOSCH process data as the template.
 
+STUDY GUIDE — WHAT THIS FILE ADDS & WHY IT IS NEEDED:
+- Motive: Public semiconductor datasets give us EITHER wafer defect pictures (WM-811K) OR
+  machine sensor recordings (BOSCH, SECOM), never both together for the same wafer. To train
+  and test our multi-agent system, we first need thousands of realistic HEALTHY 10-minute
+  plasma-etch machine recordings before adding known faults in `inject_faults.py`.
+- How we keep it realistic: Instead of inventing fake sine waves from scratch, we read real
+  sensor recordings from a real BOSCH plasma-etching machine (`data/BOSCH/Process_data.nc`).
+  In BOSCH etching, gases pulse on and off roughly every 6 seconds (30 readings at 5 readings
+  per second) for 100 cycles = 600 seconds (10 minutes = 3,000 readings per sensor).
+- What `add_missing` adds: Real factory sensors occasionally drop single readings or go
+  completely offline. We copy the 0.4% single-reading dropout rate measured from the real
+  SECOM factory dataset, plus a 2% chance that a whole sensor channel is dead (all `NaN`).
+
 Data: Sayyed et al., "A Multi-Model Dataset for BOSCH Plasma-Etching", CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/). Changes made: active etch phase
 cut into 6 s cycles and recombined into synthetic runs. OES data not used.
@@ -10,13 +23,21 @@ import sys, os
 import numpy as np
 from netCDF4 import Dataset
 
+# The 10 exact machine sensors tracked for every wafer:
+# - First 6 are the main physical chamber controls (RF power, two etching/passivation gases,
+#   vacuum pressure, and two wafer-holder heaters).
+# - Last 4 are secondary electrical readings that naturally react to changes in the plasma.
 CHANNELS = ["SourceRFLoadPower", "Gas5Flow", "Gas4Flow", "Pressure",
             "Heater2Temp", "Heater4Temp",
             # linked secondary signals
             "SourceRFReflectedPower", "PlatenDcBias",
             "PlatenRFReflectedPower", "PlatenRFTuningCapacitor"]
 HEATERS = [CHANNELS.index("Heater2Temp"), CHANNELS.index("Heater4Temp")]
+# 5 readings per second (HZ = 5, meaning 1 reading every 0.2 seconds).
+# 1 cycle = 6 seconds = 30 readings. 100 cycles = 600 seconds (10 minutes) = 3,000 readings.
 CYCLE, N_CYCLES, HZ = 30, 100, 5          # 30 samples = one 6 s cycle
+# Motive for HELD_OUT_DAYS: Keep 2 full days of real BOSCH runs completely untouched so we
+# can compare our generated runs against real unseen wafers to prove our simulator is realistic.
 HELD_OUT_DAYS = ("2024_08_21", "2024_08_22")   # never used for learning
 SKIP = ("Day_2024_08_07_Wafer_08",)       # unusually long run
 
@@ -44,6 +65,18 @@ def load_real(folder):
     return runs, heat
 
 class NormalRunGenerator:
+    """Builds new healthy 10-minute wafer runs by recombining pieces of real BOSCH runs.
+
+    STUDY GUIDE — HOW THIS WORKS IN PLAIN NUMBERS:
+    Every real run is broken into 3 parts:
+      1. `template`: the typical ("median", meaning middle value when sorted) shape across all runs,
+         which preserves the normal first-60-second machine warm-up curve.
+      2. `trend`: the slow start-to-finish drift of one randomly chosen real run.
+      3. `noise`: the tiny second-by-second wiggles of all 10 sensors picked TOGETHER from a
+         real cycle so natural links between sensors are preserved.
+    Heaters (`Heater2Temp`, `Heater4Temp`) warm smoothly rather than pulsing every 6 seconds,
+    so we copy a real unbroken 10-minute heater curve and shift it slightly (-0.1, 0.0, or +0.1).
+    """
     def __init__(self, runs, heat):
         train = np.stack([v for k, v in runs.items()
                           if not any(d in k for d in HELD_OUT_DAYS)])

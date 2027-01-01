@@ -1,4 +1,21 @@
-"""Contract, schema, cloud-bundle, and tool-calling tests (stdlib unittest)."""
+"""Contract, schema, cloud-bundle, and tool-calling tests (stdlib unittest).
+
+STUDY GUIDE — WHAT THIS TEST FILE PROVES & WHY IT MATTERS FOR INTERVIEWS:
+- Motive: Anyone can claim "our AI never invents numbers," "dead sensors are handled safely,"
+  or "our wording matches the math." This file automatically checks all 7 promises in seconds:
+  1. `test_lean_8_key_schema_and_no_leakage`: proves every output has the exact 8 expected keys.
+  2. `test_exact_value_matches_raw_dataset_or_null_for_dead`: checks that every reported sensor
+     `value` literally appears inside the raw 0.2-second `.npz` recording (or is `None` if dead)!
+  3. `test_kg_triples_and_graph_from_lean_schema`: proves NetworkX Knowledge Graph building works.
+  4. `test_tool_calling_layer`: proves both LLM tools (`analyze_process_run`, `get_parameter_trace`)
+     return valid JSON with the exact expected sample count (`51` points for a 10s @ 5Hz window).
+  5. `test_llm_translator_fails_loudly_without_client`: proves we never fake an LLM summary offline.
+  6. `test_role_phrase_deduplication_and_normal_wording`: proves English descriptions never repeat
+     duplicate phrases or use scary words like "synchronized spikes" on healthy sensors.
+  7. `test_exports_text_and_numeric_consistency` & `test_exports_use_lean_schema_without_narrative`:
+     checks EVERY SINGLE LINE across all 5,450 exported wafers in `outputs/process_correlation/exports/`
+     to guarantee `"upward"` never appears on a negative `"-"` shift and `"+0.00"` never appears!
+"""
 
 from __future__ import annotations
 
