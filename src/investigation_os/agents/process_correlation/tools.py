@@ -1,5 +1,17 @@
 """Tool-calling layer for LLM agents (compatible with `llm_client.ToolSpec`).
 
+STUDY GUIDE — WHAT THIS FILE ADDS & WHY IT IS NEEDED:
+- Motive: One wafer has 30,000 raw sensor numbers (`3,000 time rows x 10 sensors`). Paste
+  30,000 numbers into a language model prompt and three bad things happen: it costs a lot of
+  money, fills up the model's text limit, and the LLM makes arithmetic mistakes.
+- Solution: Instead of dumping raw numbers into chat, we give the Coordinator / LLM two
+  structured callable functions ("tools") managed by `ProcessCorrelationToolbox`:
+    1. `analyze_process_run(wafer_id)` -> runs our fast Python + XGBoost agent behind the
+       scenes and hands back ONLY the tiny 8-key JSON summary!
+    2. `get_parameter_trace(wafer_id, parameter, start_s, end_s)` -> if the LLM wants to double-
+       check one sensor around a specific spike (say `Pressure` from `90s` to `100s`), this fetches
+       the exact 0.2-second readings, capped at 60 seconds (300 numbers max) so it stays tiny.
+
 Exposes two lean, deterministic tools so an LLM or Coordinator Agent never reads
 30,000 raw sensor numbers into its context window:
   1. `analyze_process_run(wafer_id)`

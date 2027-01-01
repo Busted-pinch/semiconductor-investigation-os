@@ -1,5 +1,18 @@
 """Step 6: leak-free train / val / test sets, then re-test the range check.
 
+STUDY GUIDE — WHAT THIS FILE ADDS & WHY IT PREVENTS CHEATING ("DATA LEAKAGE"):
+- Motive: If we used the exact same real BOSCH wafer runs to generate both our training wafers
+  and our test wafers, the AI could memorize background heater curves from training and get
+  artificially high test scores ("data leakage").
+- How we prevent it: `split_runs` divides the real BOSCH wafer recordings FIRST into three
+  completely separate buckets (60% `train`, 20% `val`, 20% `test`) with zero overlap.
+- Builds 4 datasets saved in `src/investigation_os/synthetic/`:
+  1. `train.npz` (2,500 wafers): used to teach the HealthyBaseline and XGBoost model.
+  2. `val.npz` (600 wafers): used to compare models (Linear vs. XGBoost) and tune settings.
+  3. `test_balanced.npz` (800 wafers, 80 per defect + 160 healthy): tests every defect & size evenly.
+  4. `test_realistic.npz` (1,500 wafers, only 6.6% faulty / 93.4% healthy): tests how the AI
+     behaves on a real factory floor where most wafers are healthy.
+
 Each real BOSCH run belongs to one group only, so heater traces, drift and noise
 are never shared between train, val and test. The healthy template comes from train.
 Usage: python split_dataset.py <folder with the .nc files> [check]

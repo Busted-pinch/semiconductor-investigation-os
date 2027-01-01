@@ -1,5 +1,16 @@
 """Benchmark XGBoost+TreeSHAP vs. Linear L2-softmax on `val.npz`, then save winning cloud bundle.
 
+STUDY GUIDE — WHAT THIS SCRIPT ADDS & WHY IT IS NEEDED:
+- Motive: Instead of guessing which ML model settings work best, this script trains 5 candidate
+  models (1 simple Linear baseline + 4 XGBoost setups with different tree depths and weights)
+  strictly on `train.npz` (2,500 wafers) and compares them fairly on `val.npz` (600 wafers).
+- Why `test_balanced.npz` and `test_realistic.npz` are NEVER loaded here:
+  If you pick your favorite model by looking at test scores, your test score is no longer an
+  honest exam! Using `val.npz` to crown the winner (`xgb_unw_d3`, Macro F1 = 0.9736, 0.0% plain-
+  healthy false alarms) keeps our two final test sets 100% unseen and trustworthy.
+- Output: Saves the winning model bundle (`xgb_model.ubj`, `baseline.npz`, `metadata.json`,
+  `signature_map.json`) plus `val_model_comparison.json` into `outputs/process_correlation/artifacts/`.
+
 Precomputes `train` and `val` wafer analyses ONCE for fast, apples-to-apples comparison.
 Never touches `test_balanced.npz` or `test_realistic.npz` during training/selection!
 

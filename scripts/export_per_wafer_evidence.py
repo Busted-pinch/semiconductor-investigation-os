@@ -1,5 +1,15 @@
 """Export per-wafer LLM-ready Process Correlation Evidence JSONL files.
 
+STUDY GUIDE — WHAT THIS SCRIPT ADDS & WHY IT IS NEEDED:
+- Motive: Runs our saved `ProcessCorrelationAgent` across all 5,450 wafers (`sample50`, `train`,
+  `val`, `test_balanced`, `test_realistic`) and writes one finished 8-key JSON report per line
+  into `.jsonl` ("JSON Lines") files in `outputs/process_correlation/exports/`.
+- Why `.jsonl`? Because downstream agents (like the Coordinator, Knowledge Graph loader, or batch
+  LLM translator) can stream one wafer line at a time instantly without waiting 3 minutes to
+  re-run 5,450 wafer analyses!
+- Also writes `global_prompt_for_llm.txt` and `llm_prompt_spec.json` so anyone can translate the
+  learned `signature_map.json` into a plain-English Knowledge Base summary in one LLM call.
+
 Produces one compact JSON object per line (one wafer per line) for every split
 in `src/investigation_os/synthetic/` — ready to feed directly into an LLM (e.g.
 via `llm_client.py`) or ingest into a Knowledge Graph / downstream agent.

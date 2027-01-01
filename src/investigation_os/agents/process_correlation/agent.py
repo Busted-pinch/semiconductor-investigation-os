@@ -1,5 +1,21 @@
 """Orchestrator for the train-only Process Correlation Agent.
 
+STUDY GUIDE — WHAT THIS FILE ADDS & HOW IT TIES ALL 4 LAYERS TOGETHER:
+- Motive: This is the main manager file (`ProcessCorrelationAgent`) that connects Layer 1
+  (`signals.py`), Layer 2a (`analyzer.py`), Layer 2b (`xgb_model.py` / `model.py`), and
+  Layer 3 (`evidence.py`) into three simple commands anyone can call:
+    1. `ProcessCorrelationAgent.fit_from_npz(...)`: teaches the HealthyBaseline, discovers which
+       defect classes leave an etch sensor signature, and trains the XGBoost (or Linear) model
+       using ONLY `train.npz` (zero peeking at test sets!).
+    2. `agent.analyze_wafer(sensors_run, wafer_id)`: runs all 4 layers on ONE new wafer's
+       `(3000, 10)` sensor table in ~60 milliseconds and returns the finished 8-key JSON.
+    3. `agent.save(out_dir)` & `ProcessCorrelationAgent.load(artifact_dir)`: saves and reloads
+       the finished cloud model bundle (`xgb_model.ubj`, `baseline.npz`, `metadata.json`,
+       `signature_map.json`) so production servers don't need to retrain from scratch.
+- Also includes `stratified_train_cv`: splits `train.npz` into 5 equal sub-parts ("5-fold cross-
+  validation", keeping the same mix of defects in each part) to sanity-check accuracy using
+  training data alone before ever touching `val.npz` or `test_*.npz`.
+
 Supports cloud-deployable XGBoost + exact TreeSHAP bundle:
   - `xgb_model.ubj`   (XGBoost Universal Binary JSON — safe, version-stable)
   - `baseline.npz`    (train-only healthy baseline arrays)

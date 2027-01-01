@@ -1,5 +1,17 @@
 """Step 5: 50-wafer sample = map + sensor run (with gaps) + control run + labels.
 
+STUDY GUIDE — WHAT THIS FILE ADDS & WHY IT IS NEEDED:
+- Motive: Combines Steps 2, 3, and 4 into one complete dataset builder (`build` and `save`).
+  For each wafer, it generates the faulty sensor run, adds realistic missing sensor gaps
+  (`0.4%` random blanks + `2%` dead channels), generates the matching `64 x 64` wafer map,
+  and checks `cause_hidden` (whether a dead offline sensor happened to be the exact sensor
+  where the fault occurred, making the fault invisible in sensor logs!).
+- Two separate files are saved per split:
+  1. `<name>.npz`: compressed number arrays (`sensors`, `waferMap`, `wafer_id`, `channels`, etc.).
+  2. `<name>_labels.csv`: the ground-truth answer sheet (`parameter`, `signals`, `fault_type`,
+     `start_s`, `size`, `harmless_blip`, `dead_channels`, `cause_hidden`) kept strictly separate
+     so our evaluation scripts can grade the AI AFTER predictions are finished.
+
 Needs normal_run_generator.py, inject_faults.py and wafer_maps.py in the same folder.
 Usage: python make_dataset.py <folder with the two BOSCH .nc files>
 """

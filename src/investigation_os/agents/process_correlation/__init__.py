@@ -1,5 +1,12 @@
 """Process Correlation Agent package.
 
+STUDY GUIDE — WHAT THIS FILE ADDS & WHY IT IS NEEDED:
+- Motive: In Python, `__init__.py` marks a folder as an importable software package and lists
+  the main public classes/functions (`__all__`) that outside scripts or other agents are
+  supposed to use. That way, other files can simply write:
+      `from investigation_os.agents.process_correlation import ProcessCorrelationAgent`
+  without needing to remember which internal sub-file each piece lives in.
+
 Strict scope:
 - Uses ONLY synthetic `.npz` telemetry (`sensors`, `channels`, and `failureType` as training target).
 - Never uses BOSCH `.nc` files, SECOM, raw WM-811K, `location`, `location_coordinates`,

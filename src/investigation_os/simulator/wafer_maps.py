@@ -1,5 +1,16 @@
 """Step 4: synthetic wafer maps (8 defect patterns + None) with location labels.
 
+STUDY GUIDE — WHAT THIS FILE ADDS & WHY IT IS NEEDED:
+- Motive: Every simulated sensor recording needs a matching `64 x 64` grid picture of the
+  silicon wafer (called a "wafer map") showing where chips passed or failed, using the exact
+  same number code as the real WM-811K dataset:
+    * `0` = empty space outside the round silicon circle
+    * `1` = healthy working chip ("good die")
+    * `2` = broken chip ("failed die")
+- What it outputs: Both the `64 x 64` wafer grid AND its location description (like
+  `"edge, 12 o'clock"`) plus bounding-box coordinates `[x1, y1, x2, y2]` for the Vision Agent.
+  (Important: Our Process Correlation Agent NEVER sees these maps or coordinates!)
+
 Encoding follows WM-811K: 0 = off wafer, 1 = good die, 2 = failed die.
 Shapes and parameter ranges are our own assumptions; not yet checked against WM-811K.
 Usage: python wafer_maps.py   (writes wafer_map_preview.png)

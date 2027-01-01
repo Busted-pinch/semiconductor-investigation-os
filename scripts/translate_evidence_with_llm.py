@@ -1,5 +1,14 @@
 """Translate Process Correlation JSON exports into natural language using a live LLM.
 
+STUDY GUIDE — WHAT THIS SCRIPT ADDS & WHY IT IS SEPARATE FROM `export_per_wafer_evidence.py`:
+- Motive: Keeping math (`export_per_wafer_evidence.py`) separate from English narration
+  (`translate_evidence_with_llm.py`) means our core sensor detection runs 100% offline, fast,
+  and free, while teams with an API key (`claude`, `grok`) or local server (`selfhosted`) can
+  generate human-friendly executive paragraphs whenever needed.
+- Resume-safe design (`done_ids`): When translating hundreds of wafers in `per-wafer` mode, if
+  your internet disconnects after wafer #40, re-running the script automatically skips the 40
+  already-finished wafers so you never pay twice for the same LLM call!
+
 NO offline fallback: requires a configured live model in `llm_client.py` (plus
 `opentelemetry-api` and the chosen provider SDK, e.g. `openai` or `anthropic`).
 

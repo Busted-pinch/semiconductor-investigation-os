@@ -1,5 +1,26 @@
 """Layer 2b: train-only Global Defect Signature Map & Interpretable Attribution Model.
 
+STUDY GUIDE — WHAT THIS FILE ADDS & WHY IT IS NEEDED:
+1. Automatic Honesty Discovery (`discover_class_signatures`):
+   - Motive: Not every wafer defect happens inside the plasma-etching machine! For example,
+     a mechanical robot arm can scratch a wafer (`Scratch`) AFTER etching is done, meaning the
+     etch sensors during etching were 100% healthy! If we forced our sensor AI to guess between
+     `Scratch`, `Donut`, `Near-full`, and `none` (healthy) when all four have identical normal
+     etch sensors, the AI would just make noisy random guesses (~25% right, 75% wrong).
+   - How we discover this automatically from data (no cheating/hardcoding!):
+     For each defect class in `train.npz`, `_effect_size_vs_none` checks how far apart that
+     defect's sensor readings sit from healthy `none` wafers divided by their typical spread
+     (a simple separation score called "Cohen's d"). If even the strongest sensor clue has a
+     separation score below `0.50`, the code automatically flags that class as indistinguishable
+     from healthy in etch sensors and groups it under **`no_etch_signature`**!
+2. Pure-NumPy Linear Baseline Model (`InterpretableAttributionModel` & `fit_softmax_model`):
+   - Motive: In good engineering, before choosing a complex model like XGBoost, you always build
+     a simple, clean baseline model (`linear_v1`) to test if the complex model is actually better!
+   - How it works: Multiplies each of the wafer's sensor clues by a learned weight (`weights @ x + bias`)
+     and turns the totals into percentages adding up to 100% (`_softmax`). `l2_reg` keeps any
+     single weight from growing ridiculously large ("L2 regularization"). On `val.npz`, this
+     simple model got `0.9461` Macro F1 — good, and beaten cleanly by XGBoost (`0.9736` Macro F1)!
+
 Pure NumPy — zero external ML dependencies required.
 - Discovers globally from `train.npz` which sensor patterns, co-movements, AND
   normal/ruling-out signals characterize each defect class.
